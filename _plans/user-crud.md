@@ -43,6 +43,7 @@ CREATE INDEX IF NOT EXISTS idx_users_org_id ON users(org_id);
 ```
 
 In-memory fallbacks:
+
 ```python
 _USERS_FALLBACK: dict[str, dict] = {}
 _ROLES_FALLBACK: dict[str, dict] = { ... }  # seeded with 4 default roles
@@ -50,17 +51,18 @@ _ROLES_FALLBACK: dict[str, dict] = { ... }  # seeded with 4 default roles
 
 DB functions — all user SELECTs `LEFT JOIN organizations` and `LEFT JOIN roles` to return `org_name` and `role_name`:
 
-| Function | SQL pattern | Notes |
-|---|---|---|
-| `db_list_roles()` | `SELECT id, name FROM roles ORDER BY name` | Used by `/api/roles` |
-| `db_list_users(page, page_size, search)` | `SELECT u.*, o.name AS org_name, r.name AS role_name FROM users u LEFT JOIN orgs LEFT JOIN roles WHERE deleted_on IS NULL` + ILIKE + COUNT | Returns `{items, total, page, page_size}` |
-| `db_get_user(user_id)` | same SELECT + `WHERE u.id=%s AND u.deleted_on IS NULL` | Returns dict or None |
-| `db_check_email(email)` | `SELECT 1 ... WHERE email=%s LIMIT 1` | Returns bool |
-| `db_create_user(data)` | `WITH ins AS (INSERT … RETURNING *) SELECT ins.*, o.name, r.name FROM ins LEFT JOIN …` | Raises `UniqueViolation` on duplicate email |
-| `db_update_user(user_id, data)` | `WITH upd AS (UPDATE … RETURNING *) SELECT upd.*, o.name, r.name FROM upd LEFT JOIN …` | Only updates: name, phone_number, role_id |
-| `db_delete_user(user_id)` | `UPDATE SET deleted_by='system', deleted_on=NOW()` | Returns bool |
+| Function                                 | SQL pattern                                                                                                                                | Notes                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `db_list_roles()`                        | `SELECT id, name FROM roles ORDER BY name`                                                                                                 | Used by `/api/roles`                        |
+| `db_list_users(page, page_size, search)` | `SELECT u.*, o.name AS org_name, r.name AS role_name FROM users u LEFT JOIN orgs LEFT JOIN roles WHERE deleted_on IS NULL` + ILIKE + COUNT | Returns `{items, total, page, page_size}`   |
+| `db_get_user(user_id)`                   | same SELECT + `WHERE u.id=%s AND u.deleted_on IS NULL`                                                                                     | Returns dict or None                        |
+| `db_check_email(email)`                  | `SELECT 1 ... WHERE email=%s LIMIT 1`                                                                                                      | Returns bool                                |
+| `db_create_user(data)`                   | `WITH ins AS (INSERT … RETURNING *) SELECT ins.*, o.name, r.name FROM ins LEFT JOIN …`                                                     | Raises `UniqueViolation` on duplicate email |
+| `db_update_user(user_id, data)`          | `WITH upd AS (UPDATE … RETURNING *) SELECT upd.*, o.name, r.name FROM upd LEFT JOIN …`                                                     | Only updates: name, phone_number, role_id   |
+| `db_delete_user(user_id)`                | `UPDATE SET deleted_by='system', deleted_on=NOW()`                                                                                         | Returns bool                                |
 
 **Migrations** (run in `_ensure_schema` on every startup):
+
 - `role TEXT` column → drop it, `ADD COLUMN IF NOT EXISTS role_id UUID`
 - `org_code TEXT` column → `ADD COLUMN IF NOT EXISTS org_id UUID`, UPDATE via JOIN to organizations, then drop `org_code`
 
@@ -109,11 +111,13 @@ class UserListResponse(BaseModel):
 ### 3. Route Handlers
 
 **`backend/app/api/routes/roles.py`** (new file):
+
 ```
 GET /roles  → list_roles() → list[{id, name}]
 ```
 
 **`backend/app/api/routes/users.py`** (existing):
+
 ```
 GET  /users                  → list_users(page, page_size, search) → UserListResponse
 POST /users                  → create_user(body: UserCreate)        → UserResponse 201
@@ -138,19 +142,45 @@ app.include_router(users.router, prefix="/api", tags=["users"])
 ### 5. TypeScript Types — `frontend/src/types/api.ts`
 
 ```typescript
-export interface Role { id: string; name: string; }
+export interface Role {
+  id: string;
+  name: string;
+}
 
 export interface User {
-  id: string; name: string; email: string; phone_number?: string | null;
-  org_id: string | null; org_name?: string | null;
-  role_id: string | null; role_name?: string | null;
-  created_by: string; created_on: string;
-  updated_by: string; updated_on: string;
-  deleted_by?: string | null; deleted_on?: string | null;
+  id: string;
+  name: string;
+  email: string;
+  phone_number?: string | null;
+  org_id: string | null;
+  org_name?: string | null;
+  role_id: string | null;
+  role_name?: string | null;
+  created_by: string;
+  created_on: string;
+  updated_by: string;
+  updated_on: string;
+  deleted_by?: string | null;
+  deleted_on?: string | null;
 }
-export interface UserListResponse { items: User[]; total: number; page: number; page_size: number; }
-export interface UserCreate { name: string; email: string; phone_number?: string; org_id: string; role_id: string; }
-export interface UserUpdate { name: string; phone_number?: string; role_id: string; }
+export interface UserListResponse {
+  items: User[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+export interface UserCreate {
+  name: string;
+  email: string;
+  phone_number?: string;
+  org_id: string;
+  role_id: string;
+}
+export interface UserUpdate {
+  name: string;
+  phone_number?: string;
+  role_id: string;
+}
 ```
 
 ---
@@ -196,16 +226,16 @@ import Users from "./pages/Users";
 
 ## Files Modified / Created
 
-| Action | File |
-|---|---|
-| Modify | `backend/app/services/database.py` |
-| Modify | `backend/app/models/users.py` |
-| **Create** | `backend/app/api/routes/roles.py` |
-| Modify | `backend/app/api/routes/users.py` |
-| Modify | `backend/app/main.py` |
-| Modify | `frontend/src/types/api.ts` |
-| Modify | `frontend/src/services/api.ts` |
-| Modify | `frontend/src/pages/Users.tsx` |
+| Action     | File                               |
+| ---------- | ---------------------------------- |
+| Modify     | `backend/app/services/database.py` |
+| Modify     | `backend/app/models/users.py`      |
+| **Create** | `backend/app/api/routes/roles.py`  |
+| Modify     | `backend/app/api/routes/users.py`  |
+| Modify     | `backend/app/main.py`              |
+| Modify     | `frontend/src/types/api.ts`        |
+| Modify     | `frontend/src/services/api.ts`     |
+| Modify     | `frontend/src/pages/Users.tsx`     |
 
 ---
 

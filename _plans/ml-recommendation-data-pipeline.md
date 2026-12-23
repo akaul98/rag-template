@@ -82,14 +82,14 @@ Follow the exact same pattern as `db_register_document`: a nested `_insert()` fu
 
 ## Files NOT Changing
 
-| File | Reason |
-|------|--------|
+| File                 | Reason                                        |
+| -------------------- | --------------------------------------------- |
 | `recommend.py` route | No contract change — response shape unchanged |
-| `models/` | No new models needed |
-| `config.py` | No new env vars |
-| `.env.example` | No changes |
-| `main.py` | No new routers |
-| Frontend | No changes |
+| `models/`            | No new models needed                          |
+| `config.py`          | No new env vars                               |
+| `.env.example`       | No changes                                    |
+| `main.py`            | No new routers                                |
+| Frontend             | No changes                                    |
 
 ---
 

@@ -46,17 +46,17 @@ npm run typecheck  # tsc --noEmit only
 
 All frontend HTTP goes through `frontend/src/services/api.ts` (axios client with `baseURL: "/api"`). Components never call axios directly. Backend routes live in `backend/app/api/routes/` and are registered in `backend/app/main.py`, each under the `/api` prefix.
 
-| Method | Path (with prefix)              | Purpose                                                                         |
-|--------|---------------------------------|---------------------------------------------------------------------------------|
-| POST   | `/api/upload`                   | Multipart upload. Returns `{ doc_id, metadata }`.                               |
-| POST   | `/api/recommend`                | Body `{ doc_id }`. Returns Phase 1 pipeline recommendation.                    |
-| POST   | `/api/recommend-providers`      | Body `{ doc_id }`. Returns Phase 2 provider recommendation + persists it.      |
-| GET    | `/api/providers`                | Returns the catalog: stages × providers with display metadata.                  |
-| POST   | `/api/generate`                 | Body `{ selections, params? }`. Returns rendered Python code.                   |
-| POST   | `/api/generate-notebook`        | Body `{ selections, params? }`. Returns downloadable `.ipynb` notebook.         |
-| GET    | `/api/history`                  | Returns all past uploads + recommendations joined from PostgreSQL.              |
-| POST   | `/api/feedback`                 | Body `{ recommendation_id, outcome, ... }`. Stores user feedback.              |
-| GET    | `/api/health`                   | Liveness check.                                                                  |
+| Method | Path (with prefix)         | Purpose                                                                   |
+| ------ | -------------------------- | ------------------------------------------------------------------------- |
+| POST   | `/api/upload`              | Multipart upload. Returns `{ doc_id, metadata }`.                         |
+| POST   | `/api/recommend`           | Body `{ doc_id }`. Returns Phase 1 pipeline recommendation.               |
+| POST   | `/api/recommend-providers` | Body `{ doc_id }`. Returns Phase 2 provider recommendation + persists it. |
+| GET    | `/api/providers`           | Returns the catalog: stages × providers with display metadata.            |
+| POST   | `/api/generate`            | Body `{ selections, params? }`. Returns rendered Python code.             |
+| POST   | `/api/generate-notebook`   | Body `{ selections, params? }`. Returns downloadable `.ipynb` notebook.   |
+| GET    | `/api/history`             | Returns all past uploads + recommendations joined from PostgreSQL.        |
+| POST   | `/api/feedback`            | Body `{ recommendation_id, outcome, ... }`. Stores user feedback.         |
+| GET    | `/api/health`              | Liveness check.                                                           |
 
 **Layering convention (enforced):** routes in `api/routes/` are thin — no business logic. Logic lives in `services/`. All request/response I/O uses Pydantic v2 models from `backend/app/models/`.
 
@@ -90,6 +90,7 @@ Upload hits `document_analyzer.py`, which orchestrates two extraction paths:
 After extraction, `content_stats.py` derives computed fields: `avg_words_per_page`, `text_density` (high/medium/low), `table_ratio`, `doc_type`, `content_type`, `avg_sentence_length`.
 
 Recommendation goes through `pipeline_recommender.py`:
+
 1. **LLM pass** — calls Azure OpenAI (GPT-4o-mini), parses JSON response, validates against known vocabularies.
 2. **Rules fallback** — deterministic logic in `strategy_agent.py` (`_tiny`, `_scanned`, `_large`, `_medium` functions, each returning a `RuleHit`). `strategy_agent.py` is the rules engine only; `pipeline_recommender.py` orchestrates LLM-first.
 
@@ -99,8 +100,20 @@ After recommendation, the user can adjust `chunk_size`, `overlap`, `embedding_mo
 
 ```json
 {
-  "selections": { "storage": "azure_blob", "document_extraction": "azure_di", "embedding": "azure_openai", "vector_search": "azure_ai_search" },
-  "params": { "chunk_size": 512, "overlap": 64, "embedding_model": "...", "llm_model": "...", "chunking_strategy": "...", "top_k": 5 }
+  "selections": {
+    "storage": "azure_blob",
+    "document_extraction": "azure_di",
+    "embedding": "azure_openai",
+    "vector_search": "azure_ai_search"
+  },
+  "params": {
+    "chunk_size": 512,
+    "overlap": 64,
+    "embedding_model": "...",
+    "llm_model": "...",
+    "chunking_strategy": "...",
+    "top_k": 5
+  }
 }
 ```
 
@@ -116,6 +129,7 @@ Each provider lives in **two files that must stay in sync**:
 Stages: `storage`, `document_extraction`, `embedding`, `vector_search`. Each stage's `__init__.py` exposes a `CATALOG` dict (`provider_id → metadata`); `providers/__init__.py` aggregates them into `STAGES` and exposes `full_catalog()` / `get_provider()`. `code_generator.render_pipeline()` walks a fixed `STAGE_ORDER`, loads `<stage>/<provider_id>.py.j2`, and concatenates the rendered blocks.
 
 **To add a provider:**
+
 1. Add the adapter file under the right stage (keep it dependency-free — no real SDK imports at module load).
 2. Add the matching `.py.j2` template (filename must equal the provider id, e.g. `faiss_local.py.j2`).
 3. Register the id in `providers/<stage>/__init__.py` `CATALOG`.
@@ -134,14 +148,14 @@ Stages: `storage`, `document_extraction`, `embedding`, `vector_search`. Each sta
 
 ## Key env vars (`backend/.env`)
 
-| Variable                      | Purpose                                      |
-|-------------------------------|----------------------------------------------|
-| `DATABASE_URL`                | PostgreSQL connection string. Without it, the app uses in-memory fallbacks. |
-| `AZURE_DOCINT_ENDPOINT`       | Enables Azure DI metadata extraction         |
-| `AZURE_OPENAI_ENDPOINT`       | Enables LLM-based recommendations            |
-| `AZURE_OPENAI_KEY`            | Auth for Azure OpenAI                        |
-| `AZURE_OPENAI_DEPLOYMENT`     | Deployment name (default: `gpt-4o-mini`)     |
-| `AZURE_OPENAI_API_VERSION`    | API version (default: `2024-10-21`)          |
+| Variable                   | Purpose                                                                     |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `DATABASE_URL`             | PostgreSQL connection string. Without it, the app uses in-memory fallbacks. |
+| `AZURE_DOCINT_ENDPOINT`    | Enables Azure DI metadata extraction                                        |
+| `AZURE_OPENAI_ENDPOINT`    | Enables LLM-based recommendations                                           |
+| `AZURE_OPENAI_KEY`         | Auth for Azure OpenAI                                                       |
+| `AZURE_OPENAI_DEPLOYMENT`  | Deployment name (default: `gpt-4o-mini`)                                    |
+| `AZURE_OPENAI_API_VERSION` | API version (default: `2024-10-21`)                                         |
 
 If neither Azure service is configured, the app still works — local extraction + rules-based recommendations.
 

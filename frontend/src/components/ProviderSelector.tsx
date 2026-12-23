@@ -47,7 +47,7 @@ export default function ProviderSelector({
               className={cn(
                 "flex flex-col items-start gap-1 p-3 border rounded-md bg-surface text-left h-auto",
                 "border-border-strong hover:bg-hover-soft hover:border-hover-border",
-                "data-[state=on]:border-primary data-[state=on]:ring-2 data-[state=on]:ring-primary-ring data-[state=on]:shadow-none"
+                "data-[state=on]:border-primary data-[state=on]:ring-2 data-[state=on]:ring-primary-ring data-[state=on]:shadow-none",
               )}
             >
               <strong className="text-fg">{p.name}</strong>

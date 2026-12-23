@@ -34,12 +34,12 @@ Add a "History" tab to the application that presents a table of all previously u
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | RAG pipeline designer | I want to see a list of all files I have uploaded this session | I can quickly recall what I have already analysed | P0 |
-| 2 | RAG pipeline designer | I want to click a history row and have Step 1 auto-populated | I do not have to re-upload a document to tweak the recommendation | P0 |
-| 3 | RAG pipeline designer | I want Step 2 to be populated when a prior provider selection exists | I can continue iterating on a full pipeline without starting from scratch | P1 |
-| 4 | RAG pipeline designer | I want Step 2 to appear empty when no provider selection was made for that entry | I have a clear indication that provider comparison has not been done for this document | P1 |
+| #   | Persona               | Want                                                                             | So That                                                                                | Priority |
+| --- | --------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------- |
+| 1   | RAG pipeline designer | I want to see a list of all files I have uploaded this session                   | I can quickly recall what I have already analysed                                      | P0       |
+| 2   | RAG pipeline designer | I want to click a history row and have Step 1 auto-populated                     | I do not have to re-upload a document to tweak the recommendation                      | P0       |
+| 3   | RAG pipeline designer | I want Step 2 to be populated when a prior provider selection exists             | I can continue iterating on a full pipeline without starting from scratch              | P1       |
+| 4   | RAG pipeline designer | I want Step 2 to appear empty when no provider selection was made for that entry | I have a clear indication that provider comparison has not been done for this document | P1       |
 
 ---
 
@@ -61,13 +61,13 @@ Add a "History" tab to the application that presents a table of all previously u
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No uploads yet in the session | History tab shows an empty-state message: "No uploads yet. Upload a document in Step 1 to get started." |
-| Only Phase 1 completed for a row | Row is present; selecting it populates Step 1 only; Step 2 is reset to its initial empty state |
-| Phase 1 and Phase 2 both completed | Selecting the row populates both steps |
-| Very long filename | Filename is truncated with an ellipsis in the table cell; full name shown on hover (tooltip) |
-| Large number of history entries | Table supports vertical scrolling; most recent entries appear at the top |
+| Scenario                           | Expected Behaviour                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| No uploads yet in the session      | History tab shows an empty-state message: "No uploads yet. Upload a document in Step 1 to get started." |
+| Only Phase 1 completed for a row   | Row is present; selecting it populates Step 1 only; Step 2 is reset to its initial empty state          |
+| Phase 1 and Phase 2 both completed | Selecting the row populates both steps                                                                  |
+| Very long filename                 | Filename is truncated with an ellipsis in the table cell; full name shown on hover (tooltip)            |
+| Large number of history entries    | Table supports vertical scrolling; most recent entries appear at the top                                |
 
 ---
 
@@ -98,12 +98,11 @@ Add a "History" tab to the application that presents a table of all previously u
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Should the History tab be positioned before or after Step 2 in the tab bar? | Adarsh Kaul | — | |after
-| 2 | What is the maximum number of entries to keep in memory before oldest entries are dropped? | Adarsh Kaul | — | |never
-| 3 | Should selecting a history entry update the browser URL / tab state so the back button works? | Adarsh Kaul | — | |update brower url
-
+| #   | Question                                                                                      | Owner       | Due | Resolution |
+| --- | --------------------------------------------------------------------------------------------- | ----------- | --- | ---------- |
+| 1   | Should the History tab be positioned before or after Step 2 in the tab bar?                   | Adarsh Kaul | —   |            | after             |
+| 2   | What is the maximum number of entries to keep in memory before oldest entries are dropped?    | Adarsh Kaul | —   |            | never             |
+| 3   | Should selecting a history entry update the browser URL / tab state so the back button works? | Adarsh Kaul | —   |            | update brower url |
 
 ---
 

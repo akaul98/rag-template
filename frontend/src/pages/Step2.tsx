@@ -53,7 +53,7 @@ function providerToOption(provider: Provider): OptionItem {
  */
 function getStageOptions(
   catalog: ProviderCatalog | null,
-  stageId: StageId
+  stageId: StageId,
 ): OptionItem[] {
   if (!catalog) return [];
   const providers = catalog[stageId] ?? [];
@@ -66,12 +66,15 @@ function getStageOptions(
  */
 function applyRecommendationBadge(
   options: OptionItem[],
-  recommendedId: string | undefined
+  recommendedId: string | undefined,
 ): OptionItem[] {
   if (!recommendedId) return options;
   return options.map((opt) => {
     if (opt.id === recommendedId) {
-      return { ...opt, badge: { label: "recommended", variant: "recommended" as const } };
+      return {
+        ...opt,
+        badge: { label: "recommended", variant: "recommended" as const },
+      };
     }
     if (opt.badge?.variant === "recommended") {
       return { ...opt, badge: undefined };
@@ -89,13 +92,21 @@ export default function Step2() {
   const [generated, setGenerated] = useState<GenerateResult | null>(null);
   const [generating, setGenerating] = useState(false);
   const [generatingNotebook, setGeneratingNotebook] = useState(false);
-  const [providerRec, setProviderRec] = useState<ProviderRecommendation | null>(null);
+  const [providerRec, setProviderRec] = useState<ProviderRecommendation | null>(
+    null,
+  );
   const [recLoading, setRecLoading] = useState(false);
   const [recError, setRecError] = useState<string | null>(null);
   const [phase2Rating, setPhase2Rating] = useState(0);
   const [submittingRating, setSubmittingRating] = useState(false);
 
-  const { uploadResult, selectionsCache, saveSelections, restoredItem, clearRestoredItem } = useUpload();
+  const {
+    uploadResult,
+    selectionsCache,
+    saveSelections,
+    restoredItem,
+    clearRestoredItem,
+  } = useUpload();
 
   useEffect(() => {
     let cancelled = false;
@@ -143,7 +154,7 @@ export default function Step2() {
         setRecError(
           err instanceof Error
             ? err.message
-            : "Could not get provider recommendations"
+            : "Could not get provider recommendations",
         );
       })
       .finally(() => {
@@ -158,7 +169,9 @@ export default function Step2() {
     const id = providerRec?.recommendation_id;
     if (!id) return;
     getFeedback(id, 2)
-      .then((r) => { if (r !== null) setPhase2Rating(r); })
+      .then((r) => {
+        if (r !== null) setPhase2Rating(r);
+      })
       .catch(() => {});
   }, [providerRec?.recommendation_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -198,11 +211,11 @@ export default function Step2() {
     return Object.fromEntries(
       STAGES.map((stage) => {
         const options = getStageOptions(catalog, stage.id);
-        const recId = providerRec?.[stage.id as keyof ProviderRecommendation] as
-          | string
-          | undefined;
+        const recId = providerRec?.[
+          stage.id as keyof ProviderRecommendation
+        ] as string | undefined;
         return [stage.id, applyRecommendationBadge(options, recId)];
-      })
+      }),
     ) as Record<StageId, OptionItem[]>;
   }, [catalog, providerRec]);
 
@@ -275,7 +288,11 @@ export default function Step2() {
         vector_search: rec.vector_search,
       });
     } catch (err) {
-      setRecError(err instanceof Error ? err.message : "Could not get provider recommendations");
+      setRecError(
+        err instanceof Error
+          ? err.message
+          : "Could not get provider recommendations",
+      );
     } finally {
       setRecLoading(false);
     }
@@ -301,7 +318,10 @@ export default function Step2() {
       toast({ title: "Thanks for your feedback!" });
     } catch {
       setPhase2Rating(prev);
-      toast({ variant: "destructive", title: "Could not save rating — please try again." });
+      toast({
+        variant: "destructive",
+        title: "Could not save rating — please try again.",
+      });
     } finally {
       setSubmittingRating(false);
     }
@@ -446,8 +466,8 @@ export default function Step2() {
                     {providerRec.source === "llm"
                       ? "LLM (Azure OpenAI)"
                       : providerRec.source === "past_recommendations"
-                      ? "Past Recommendations"
-                      : "Rules engine (fallback)"}
+                        ? "Past Recommendations"
+                        : "Rules engine (fallback)"}
                   </span>
                 </span>
                 <span>
@@ -530,7 +550,7 @@ export default function Step2() {
                         {provider.pricing_notes}
                       </td>
                     </tr>
-                  ) : null
+                  ) : null,
                 )}
               </tbody>
             </table>
@@ -549,7 +569,7 @@ export default function Step2() {
               <div className="bg-surface border border-border rounded-lg p-4">
                 {(() => {
                   const allEnvVars = selectedProviders.flatMap(
-                    ({ provider }) => provider?.requires_env ?? []
+                    ({ provider }) => provider?.requires_env ?? [],
                   );
                   const uniqueEnvVars = [...new Set(allEnvVars)];
                   if (uniqueEnvVars.length === 0) {

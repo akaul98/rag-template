@@ -14,13 +14,13 @@ This feature gates the Users list to the caller's own organization for Admin-rol
 
 ## Prerequisites / Decisions Already Made
 
-| Decision | Resolution |
-|---|---|
-| Role source | New session concept — `role` claim embedded in JWT at login |
-| Org filter location | Backend only — derived from JWT, never trusted from a frontend query param |
-| No `org_id` → blocked | A session with `role != "Super Admin"` and empty `org_id` gets HTTP 403 before reaching any handler |
+| Decision                | Resolution                                                                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Role source             | New session concept — `role` claim embedded in JWT at login                                                                                                           |
+| Org filter location     | Backend only — derived from JWT, never trusted from a frontend query param                                                                                            |
+| No `org_id` → blocked   | A session with `role != "Super Admin"` and empty `org_id` gets HTTP 403 before reaching any handler                                                                   |
 | "No if/else" constraint | Role branching is isolated into named pure functions / dependencies; callers receive a typed result (e.g., `ScopedSession`) and use it without re-inspecting the role |
-| Super Admin identity | New role row seeded at startup; JWT `role` claim carries the exact name `"Super Admin"` |
+| Super Admin identity    | New role row seeded at startup; JWT `role` claim carries the exact name `"Super Admin"`                                                                               |
 
 ---
 
@@ -59,9 +59,11 @@ This feature gates the Users list to the caller's own organization for Admin-rol
 File: `backend/app/api/deps.py`
 
 Define a `ScopedSession` dataclass:
+
 - `org_id_filter: str | None` — `None` for Super Admin (unscoped), a UUID string for org-scoped users.
 
 Define `build_scoped_session(role: str, org_id: str) -> ScopedSession` as a **pure helper function** (no FastAPI `Depends`) that:
+
 - Returns `ScopedSession(org_id_filter=None)` for `"Super Admin"`.
 - Raises HTTP 403 if `org_id` is empty and role is not Super Admin.
 - Otherwise returns `ScopedSession(org_id_filter=org_id)`.
@@ -116,14 +118,17 @@ File: `frontend/src/lib/session-utils.ts` _(new file)_
 Export two pure functions:
 
 `isSuperAdmin(claims: JwtClaims | null): boolean`
+
 - Returns `true` only when `claims?.role === "Super Admin"`.
 
 `buildNavLinks(claims: JwtClaims | null): NavLink[]`
+
 - Returns a base array of nav links for all authenticated users.
 - Appends the Organizations link only when `isSuperAdmin(claims)` is true.
 - Components iterate over the result — no role branching in JSX.
 
 `buildOrgsFetcher(claims: JwtClaims | null): () => Promise<Organization[]>`
+
 - Returns `() => listOrganizations(...)` for Super Admins.
 - Returns `() => getOrganization(claims.org_id).then(org => [org])` for Admins.
 - Returns `() => Promise.resolve([])` when `org_id` is missing.
@@ -195,6 +200,7 @@ They are separate FastAPI dependencies to avoid chaining. FastAPI will deduplica
 ## Definition of Done
 
 **Database**
+
 - [ ] `Super Admin` role row exists in `roles` after a fresh startup and after restarting an existing deployment
 - [ ] `_ROLES_FALLBACK` in-memory dict includes the `Super Admin` entry
 - [ ] `users.org_id` column is nullable in the schema (Super Admin users may have `NULL` org)
@@ -203,6 +209,7 @@ They are separate FastAPI dependencies to avoid chaining. FastAPI will deduplica
 - [ ] `db_create_user` accepts `org_id=None` and inserts NULL without error
 
 **Backend — Users scoping**
+
 - [ ] `GET /api/users` with Admin JWT returns only users whose `org_id` matches the token; no Super Admin rows included
 - [ ] `GET /api/users` with Super Admin JWT returns all non-Super-Admin users
 - [ ] `GET /api/users` with a JWT whose `org_id` is empty and role is not Super Admin returns HTTP 403
@@ -212,6 +219,7 @@ They are separate FastAPI dependencies to avoid chaining. FastAPI will deduplica
 - [ ] `build_scoped_session` and `validate_user_org_role` are pure functions, independently unit-testable
 
 **Backend — Organizations protection**
+
 - [ ] `GET /api/organizations` returns HTTP 403 for Admin JWT
 - [ ] `POST /api/organizations` returns HTTP 403 for Admin JWT
 - [ ] `PUT /api/organizations/{id}` returns HTTP 403 for Admin JWT
@@ -219,12 +227,14 @@ They are separate FastAPI dependencies to avoid chaining. FastAPI will deduplica
 - [ ] `GET /api/organizations/{org_id}` returns HTTP 200 for Admin JWT (single-org lookup still allowed)
 
 **Frontend — Navigation**
+
 - [ ] Logged-in Admin: Organizations link absent from nav
 - [ ] Logged-in Super Admin: Organizations link present and functional
 - [ ] Direct navigation to `/organizations` by Admin redirects to `/step1`
 - [ ] `buildNavLinks` produces correct arrays for both roles (pure function, unit-testable)
 
 **Frontend — Users page**
+
 - [ ] Super Admin users never appear in the users table for any viewer role
 - [ ] Admin sees only users from their own org; search and pagination respect the same scope
 - [ ] Super Admin viewer sees all non-Super-Admin users across all organizations
@@ -237,6 +247,7 @@ They are separate FastAPI dependencies to avoid chaining. FastAPI will deduplica
 - [ ] No unhandled 403 errors in the browser console for any authenticated role
 
 **General**
+
 - [ ] All role-evaluating functions (`isSuperAdmin`, `buildNavLinks`, `buildOrgsFetcher`, `build_scoped_session`, `validate_user_org_role`) are pure / parameter-driven with no side effects
 - [ ] No `if role == "..." else` branching outside the designated helper functions / dependencies
 
@@ -244,13 +255,13 @@ They are separate FastAPI dependencies to avoid chaining. FastAPI will deduplica
 
 ## Critical Files
 
-| File | Change |
-|------|--------|
-| `backend/app/services/database.py` | Seed Super Admin role; add `org_id_filter` param + Super Admin exclusion to `db_list_users`; nullable `org_id` for Super Admin users |
-| `backend/app/api/deps.py` | Add `ScopedSession`, `build_scoped_session`, `get_scoped_session`, `require_super_admin` |
-| `backend/app/api/routes/users.py` | Wire `get_scoped_session` into `list_users`; add `validate_user_org_role` to create/update |
-| `backend/app/api/routes/organizations.py` | Protect mutating + list routes with `require_super_admin` |
-| `frontend/src/lib/session-utils.ts` | New file — `isSuperAdmin`, `buildNavLinks`, `buildOrgsFetcher` |
-| `frontend/src/App.tsx` | Data-driven nav links; add `RequireSuperAdmin` route guard |
-| `frontend/src/pages/Users.tsx` | Pass `orgsFetcher` prop to `UserPanel`; remove internal `listOrganizations` call |
-| `frontend/src/types/api.ts` | Verify `JwtClaims` has `role: string` and `org_id: string` |
+| File                                      | Change                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `backend/app/services/database.py`        | Seed Super Admin role; add `org_id_filter` param + Super Admin exclusion to `db_list_users`; nullable `org_id` for Super Admin users |
+| `backend/app/api/deps.py`                 | Add `ScopedSession`, `build_scoped_session`, `get_scoped_session`, `require_super_admin`                                             |
+| `backend/app/api/routes/users.py`         | Wire `get_scoped_session` into `list_users`; add `validate_user_org_role` to create/update                                           |
+| `backend/app/api/routes/organizations.py` | Protect mutating + list routes with `require_super_admin`                                                                            |
+| `frontend/src/lib/session-utils.ts`       | New file — `isSuperAdmin`, `buildNavLinks`, `buildOrgsFetcher`                                                                       |
+| `frontend/src/App.tsx`                    | Data-driven nav links; add `RequireSuperAdmin` route guard                                                                           |
+| `frontend/src/pages/Users.tsx`            | Pass `orgsFetcher` prop to `UserPanel`; remove internal `listOrganizations` call                                                     |
+| `frontend/src/types/api.ts`               | Verify `JwtClaims` has `role: string` and `org_id: string`                                                                           |

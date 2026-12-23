@@ -1,4 +1,10 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 
 import type { JwtClaims } from "@/types/api";
 
@@ -18,7 +24,9 @@ function decodeToken(token: string): JwtClaims | null {
   try {
     const parts = token.split(".");
     if (parts.length < 2 || !parts[1]) return null;
-    const decoded = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const decoded = JSON.parse(
+      atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")),
+    );
     return decoded as JwtClaims;
   } catch {
     return null;

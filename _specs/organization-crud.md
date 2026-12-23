@@ -42,32 +42,32 @@ Add a full Create / Read / Update / Delete (CRUD) interface for Organizations. E
 
 Each organization record has the following fields:
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | UUID (PK) | Auto-generated — will be used as FK in the future `users` table |
-| `name` | string | Required |
-| `org_code` | string | Required, unique |
-| `website` | string (URL) | Optional |
-| `phone_number` | string | Optional |
-| `contact_person` | string | Required — "Contact by person" |
-| `plan_selected` | string | Plan/tier the organization is on (e.g. "Basic", "Pro", "Enterprise") — required |
-| `created_from` | string | Source / origin of the record (e.g. "Manual", "Import") — captured on create only |
-| `created_by` | string | Set automatically from session/user context |
-| `created_on` | timestamp | Set automatically on insert |
-| `updated_by` | string | Set automatically on update |
-| `updated_on` | timestamp | Set automatically on update |
+| Field            | Type         | Notes                                                                             |
+| ---------------- | ------------ | --------------------------------------------------------------------------------- |
+| `id`             | UUID (PK)    | Auto-generated — will be used as FK in the future `users` table                   |
+| `name`           | string       | Required                                                                          |
+| `org_code`       | string       | Required, unique                                                                  |
+| `website`        | string (URL) | Optional                                                                          |
+| `phone_number`   | string       | Optional                                                                          |
+| `contact_person` | string       | Required — "Contact by person"                                                    |
+| `plan_selected`  | string       | Plan/tier the organization is on (e.g. "Basic", "Pro", "Enterprise") — required   |
+| `created_from`   | string       | Source / origin of the record (e.g. "Manual", "Import") — captured on create only |
+| `created_by`     | string       | Set automatically from session/user context                                       |
+| `created_on`     | timestamp    | Set automatically on insert                                                       |
+| `updated_by`     | string       | Set automatically on update                                                       |
+| `updated_on`     | timestamp    | Set automatically on update                                                       |
 
 ---
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | App user | Create a new organization with name, org code, website, phone, and contact person | I can track partner or client organizations | P0 |
-| 2 | App user | See a list of all organizations | I can find and manage existing records | P0 |
-| 3 | App user | Edit an existing organization's details | I can keep information up to date | P0 |
-| 4 | App user | Delete an organization | I can remove stale or incorrect records | P1 |
-| 5 | App user | See who created or last updated an organization and when | I have an audit trail for changes | P1 |
+| #   | Persona  | Want                                                                              | So That                                     | Priority |
+| --- | -------- | --------------------------------------------------------------------------------- | ------------------------------------------- | -------- |
+| 1   | App user | Create a new organization with name, org code, website, phone, and contact person | I can track partner or client organizations | P0       |
+| 2   | App user | See a list of all organizations                                                   | I can find and manage existing records      | P0       |
+| 3   | App user | Edit an existing organization's details                                           | I can keep information up to date           | P0       |
+| 4   | App user | Delete an organization                                                            | I can remove stale or incorrect records     | P1       |
+| 5   | App user | See who created or last updated an organization and when                          | I have an audit trail for changes           | P1       |
 
 ---
 
@@ -76,6 +76,7 @@ Each organization record has the following fields:
 ### User Flow
 
 #### Create
+
 1. User navigates to the "Organizations" page via the sidebar or top navigation.
 2. User clicks "Add Organization".
 3. A form (modal or dedicated page) opens with fields: Name, Org Code, Website, Phone Number, Contact Person, Plan Selected, Created From.
@@ -83,11 +84,13 @@ Each organization record has the following fields:
 5. System validates required fields, saves the record, and returns the user to the list with a success toast.
 
 #### List / Read
+
 1. User lands on the Organizations page.
 2. A table displays all organizations with columns: Name, Org Code, Plan Selected, Contact Person, Created On.
 3. Clicking a row opens a read-only detail panel showing all fields including audit fields.
 
 #### Edit
+
 1. From the list or detail view, user clicks "Edit".
 2. Editable fields are pre-populated (Name, Org Code, Website, Phone Number, Contact Person, Plan Selected).
 3. `created_from`, `created_by`, `created_on` are read-only.
@@ -95,6 +98,7 @@ Each organization record has the following fields:
 5. System saves and shows a success toast; `updated_by` and `updated_on` are refreshed.
 
 #### Delete
+
 1. From the list or detail view, user clicks "Delete".
 2. A confirmation dialog appears: "Delete [Org Name]? This cannot be undone."
 3. User confirms; record is removed and the list refreshes.
@@ -105,45 +109,48 @@ Each organization record has the following fields:
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No organizations exist | Empty state illustration + "Add Organization" CTA |
-| Duplicate `org_code` on create/edit | Inline validation error: "Org code already in use" |
-| API error on save | Destructive toast: "Could not save — please try again" |
-| API error on delete | Destructive toast: "Could not delete — please try again" |
-| Loading state | Skeleton rows in the table while data fetches |
-| Required field missing | Inline field-level validation before form submit |
+| Scenario                            | Expected Behaviour                                       |
+| ----------------------------------- | -------------------------------------------------------- |
+| No organizations exist              | Empty state illustration + "Add Organization" CTA        |
+| Duplicate `org_code` on create/edit | Inline validation error: "Org code already in use"       |
+| API error on save                   | Destructive toast: "Could not save — please try again"   |
+| API error on delete                 | Destructive toast: "Could not delete — please try again" |
+| Loading state                       | Skeleton rows in the table while data fetches            |
+| Required field missing              | Inline field-level validation before form submit         |
 
 ---
 
 ## API Design
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | `/api/organizations` | List organizations (paginated, with search + filter) |
-| POST | `/api/organizations` | Create a new organization |
-| GET | `/api/organizations/{id}` | Get a single organization |
-| PUT | `/api/organizations/{id}` | Update an organization |
-| DELETE | `/api/organizations/{id}` | Delete an organization |
+| Method | Path                      | Purpose                                              |
+| ------ | ------------------------- | ---------------------------------------------------- |
+| GET    | `/api/organizations`      | List organizations (paginated, with search + filter) |
+| POST   | `/api/organizations`      | Create a new organization                            |
+| GET    | `/api/organizations/{id}` | Get a single organization                            |
+| PUT    | `/api/organizations/{id}` | Update an organization                               |
+| DELETE | `/api/organizations/{id}` | Delete an organization                               |
 
 **Query params for GET `/api/organizations`:**
 
-| Param | Type | Default | Purpose |
-|-------|------|---------|---------|
-| `page` | int | 1 | 1-based page number |
-| `page_size` | int | 20 | Records per page (max 100) |
-| `search` | string | — | Free-text match on `name` or `org_code` (case-insensitive) |
-| `plan` | string | — | Filter by exact `plan_selected` value |
+| Param       | Type   | Default | Purpose                                                    |
+| ----------- | ------ | ------- | ---------------------------------------------------------- |
+| `page`      | int    | 1       | 1-based page number                                        |
+| `page_size` | int    | 20      | Records per page (max 100)                                 |
+| `search`    | string | —       | Free-text match on `name` or `org_code` (case-insensitive) |
+| `plan`      | string | —       | Filter by exact `plan_selected` value                      |
 
 **List response shape:**
+
 ```
 { items: Organization[], total: int, page: int, page_size: int }
 ```
 
 **Request body (POST/PUT):**
+
 ```
 name, org_code, website?, phone_number?, contact_person, plan_selected, created_from (POST only)
 ```
+
 Audit fields (`created_by`, `created_on`, `updated_by`, `updated_on`) are set by the server.
 
 ---
@@ -173,11 +180,11 @@ Audit fields (`created_by`, `created_on`, `updated_by`, `updated_on`) are set by
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | What value should populate `created_by` / `updated_by` — a hardcoded user string, a session claim, or something else? | Adarsh | — | |
-| 2 | Should `org_code` be editable after creation, or locked once set? | Adarsh | — | **Resolved: locked after creation** — `org_code` is read-only in the edit form |
-| 3 | Is the Organizations page a top-level route or nested inside an existing section? | Adarsh | — | **Resolved: top-level route** (`/organizations`) |
+| #   | Question                                                                                                              | Owner  | Due | Resolution                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ------ | --- | ------------------------------------------------------------------------------ |
+| 1   | What value should populate `created_by` / `updated_by` — a hardcoded user string, a session claim, or something else? | Adarsh | —   |                                                                                |
+| 2   | Should `org_code` be editable after creation, or locked once set?                                                     | Adarsh | —   | **Resolved: locked after creation** — `org_code` is read-only in the edit form |
+| 3   | Is the Organizations page a top-level route or nested inside an existing section?                                     | Adarsh | —   | **Resolved: top-level route** (`/organizations`)                               |
 
 ---
 

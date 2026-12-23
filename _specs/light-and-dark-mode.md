@@ -36,12 +36,12 @@ Add a theme system to the RAG Builder frontend so users can switch between a lig
 
 ## User Stories
 
-| #   | Persona             | Want                                                  | So That                                                                | Priority |
-| --- | ------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- | -------- |
-| 1   | RAG pipeline author | Toggle the app between light and dark mode           | I can work comfortably in low-light or bright environments              | P0       |
-| 2   | Returning user      | Have the app remember my theme choice                 | I do not have to re-select it every visit                               | P0       |
-| 3   | First-time visitor  | See the app open in my OS's preferred color scheme    | The app feels native and consistent with the rest of my system          | P1       |
-| 4   | Code-focused user   | Read generated Python code clearly in either theme    | I can copy code into my editor without straining to read it             | P1       |
+| #   | Persona             | Want                                               | So That                                                        | Priority |
+| --- | ------------------- | -------------------------------------------------- | -------------------------------------------------------------- | -------- |
+| 1   | RAG pipeline author | Toggle the app between light and dark mode         | I can work comfortably in low-light or bright environments     | P0       |
+| 2   | Returning user      | Have the app remember my theme choice              | I do not have to re-select it every visit                      | P0       |
+| 3   | First-time visitor  | See the app open in my OS's preferred color scheme | The app feels native and consistent with the rest of my system | P1       |
+| 4   | Code-focused user   | Read generated Python code clearly in either theme | I can copy code into my editor without straining to read it    | P1       |
 
 ---
 
@@ -63,13 +63,13 @@ Add a theme system to the RAG Builder frontend so users can switch between a lig
 
 ### Edge Cases & Empty States
 
-| Scenario                                    | Expected Behaviour                                                            |
-| ------------------------------------------- | ----------------------------------------------------------------------------- |
-| First visit, no stored preference            | Use `prefers-color-scheme` from the OS                                        |
-| OS preference changes while app is open     | If user is on "System", app updates live; otherwise app keeps the manual choice |
-| Local storage unavailable (private mode)    | Theme works for the session but resets on reload                              |
-| User loads the app on a slow connection     | No flash of wrong theme — initial theme is decided before first paint         |
-| User has a stored value the app no longer supports | Fall back to System                                                       |
+| Scenario                                           | Expected Behaviour                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| First visit, no stored preference                  | Use `prefers-color-scheme` from the OS                                          |
+| OS preference changes while app is open            | If user is on "System", app updates live; otherwise app keeps the manual choice |
+| Local storage unavailable (private mode)           | Theme works for the session but resets on reload                                |
+| User loads the app on a slow connection            | No flash of wrong theme — initial theme is decided before first paint           |
+| User has a stored value the app no longer supports | Fall back to System                                                             |
 
 ---
 
@@ -101,11 +101,11 @@ Add a theme system to the RAG Builder frontend so users can switch between a lig
 
 ## Open Questions
 
-| #   | Question                                                                                   | Owner   | Due | Resolution |
-| --- | ------------------------------------------------------------------------------------------ | ------- | --- | ---------- |
-| 1   | Should the toggle be a three-state control (Light / Dark / System) or a simple two-state? | Adarsh  | 24 May 2026    |        3 state is good    |
-| 2   | Which syntax-highlighting theme should the code viewer use in dark mode?                  | Adarsh  | 24 May 2026    |      one use by vs code      |
-| 3   | Should the theme key in storage be namespaced (e.g. `rag-builder.theme`) to avoid clashes?| Adarsh  | 24 May 2026    |    Yes        |
+| #   | Question                                                                                   | Owner  | Due         | Resolution         |
+| --- | ------------------------------------------------------------------------------------------ | ------ | ----------- | ------------------ |
+| 1   | Should the toggle be a three-state control (Light / Dark / System) or a simple two-state?  | Adarsh | 24 May 2026 | 3 state is good    |
+| 2   | Which syntax-highlighting theme should the code viewer use in dark mode?                   | Adarsh | 24 May 2026 | one use by vs code |
+| 3   | Should the theme key in storage be namespaced (e.g. `rag-builder.theme`) to avoid clashes? | Adarsh | 24 May 2026 | Yes                |
 
 ---
 

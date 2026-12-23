@@ -78,6 +78,7 @@ Reuses the existing `_tiny` / `_large` / `_medium` thresholds already implicit i
 Add two async read functions (using `asyncio.to_thread` consistent with the rest of the module):
 
 **`get_reusable_phase1_recommendation(doc_type, language, size_bucket)`**
+
 - Queries `recommendations r JOIN recommendation_feedback rf ON rf.recommendation_id = r.id JOIN documents d ON d.doc_id = r.doc_id`
 - WHERE `rf.rating >= 4 AND r.doc_type = %s AND d.metadata->>'language' = %s` and `r.page_count` matches size bucket thresholds
 - ORDER BY `r.created_at DESC LIMIT 1`
@@ -85,6 +86,7 @@ Add two async read functions (using `asyncio.to_thread` consistent with the rest
 - In-memory fallback: returns `None`
 
 **`get_reusable_phase2_recommendation(doc_type, language, size_bucket)`**
+
 - Same join pattern, additionally filters `r.provider_recommendation IS NOT NULL`
 - Returns the `provider_recommendation JSONB` as a dict, or `None`
 - In-memory fallback: returns `None`

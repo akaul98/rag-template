@@ -34,12 +34,12 @@ Admins should only see users that belong to their own organization, while Super 
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | Admin | To see only users in my organization | I don't accidentally manage users from other tenants | P0 |
-| 2 | Super Admin | To see all users across every organization | I can manage the full user base centrally | P0 |
-| 3 | Super Admin | Access to the Organizations tab | I can create, edit, and delete organizations | P0 |
-| 4 | Admin | The Organizations tab not to appear in my navigation | I don't have access to tenant management I shouldn't control | P1 |
+| #   | Persona     | Want                                                 | So That                                                      | Priority |
+| --- | ----------- | ---------------------------------------------------- | ------------------------------------------------------------ | -------- |
+| 1   | Admin       | To see only users in my organization                 | I don't accidentally manage users from other tenants         | P0       |
+| 2   | Super Admin | To see all users across every organization           | I can manage the full user base centrally                    | P0       |
+| 3   | Super Admin | Access to the Organizations tab                      | I can create, edit, and delete organizations                 | P0       |
+| 4   | Admin       | The Organizations tab not to appear in my navigation | I don't have access to tenant management I shouldn't control | P1       |
 
 ---
 
@@ -48,12 +48,14 @@ Admins should only see users that belong to their own organization, while Super 
 ### User Flow
 
 **Admin flow:**
+
 1. Admin user arrives at the Users tab
 2. The user list is pre-filtered to show only users whose organization matches the Admin's own organization
 3. Search and pagination operate within that filtered scope
 4. The Organizations tab is not rendered in the sidebar/navigation
 
 **Super Admin flow:**
+
 1. Super Admin arrives at the Users tab
 2. All users from all organizations are listed (current behavior)
 3. Super Admin sees the Organizations tab and can navigate to it normally
@@ -64,13 +66,13 @@ Admins should only see users that belong to their own organization, while Super 
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| Admin's organization has no other users | Empty state with "No users found in your organization" |
-| Admin attempts to navigate to `/organizations` directly | Redirect or show an unauthorized message |
-| Super Admin with no organizations in the system | Existing empty state on Organizations tab |
-| Loading state | Existing skeleton rows shown during fetch |
-| Role is unknown or missing | Default to most restrictive scope (Admin-level) |
+| Scenario                                                | Expected Behaviour                                     |
+| ------------------------------------------------------- | ------------------------------------------------------ |
+| Admin's organization has no other users                 | Empty state with "No users found in your organization" |
+| Admin attempts to navigate to `/organizations` directly | Redirect or show an unauthorized message               |
+| Super Admin with no organizations in the system         | Existing empty state on Organizations tab              |
+| Loading state                                           | Existing skeleton rows shown during fetch              |
+| Role is unknown or missing                              | Default to most restrictive scope (Admin-level)        |
 
 ---
 
@@ -101,11 +103,11 @@ Admins should only see users that belong to their own organization, while Super 
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | How is the current user's role determined without auth? Hardcoded actor or a new session concept? | Adarsh | — | New session|
-| 2 | Should the `org_id` scope filter happen on the backend (API query param) or frontend filter? | Adarsh | — |Backend |
-| 3 | What happens when a user has no `org_id` — are they treated as Super Admin or blocked? | Adarsh | — |Blocked |
+| #   | Question                                                                                          | Owner  | Due | Resolution  |
+| --- | ------------------------------------------------------------------------------------------------- | ------ | --- | ----------- |
+| 1   | How is the current user's role determined without auth? Hardcoded actor or a new session concept? | Adarsh | —   | New session |
+| 2   | Should the `org_id` scope filter happen on the backend (API query param) or frontend filter?      | Adarsh | —   | Backend     |
+| 3   | What happens when a user has no `org_id` — are they treated as Super Admin or blocked?            | Adarsh | —   | Blocked     |
 
 ---
 
@@ -123,4 +125,3 @@ Admins should only see users that belong to their own organization, while Super 
 - Navigation/sidebar: inspect `frontend/src/` for tab routing component
 - Roles seeded at startup: `Admin`, `Manager`, `User`, `Viewer` — Super Admin may need to be added or mapped
 - Prior PR: org-scoped upload history (#23) established the org-scoping pattern to follow
-

@@ -4,6 +4,7 @@ description: Rules for generating React frontend components in this project.
 ---
 
 ## Technology Constraints
+
 <!-- Hard rules — Claude never deviates from these -->
 
 - Always use functional components with TypeScript
@@ -13,6 +14,7 @@ description: Rules for generating React frontend components in this project.
 - Sanctioned exception: `react-syntax-highlighter` is permitted for code-block rendering only (see `frontend/src/components/CodeViewer.tsx`). No other third-party UI libraries.
 
 ## Component Structure Rules
+
 <!-- How every component must be shaped -->
 
 - Co-locate state as close to usage as possible
@@ -21,6 +23,7 @@ description: Rules for generating React frontend components in this project.
 - Props must be typed with a TypeScript interface, never inline types
 
 ## Provider Integration Pattern
+
 <!-- How components connect to backend services -->
 
 - Never hardcode provider names (Azure, AWS) inside components
@@ -28,6 +31,7 @@ description: Rules for generating React frontend components in this project.
 - Each provider integration lives in a separate adapter file
 
 ## Accessibility Rules
+
 - Every interactive element must have an aria-label
 - File inputs must be keyboard navigable
 - Color contrast must meet WCAG 2.1 AA minimum

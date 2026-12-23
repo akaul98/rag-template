@@ -35,16 +35,17 @@ function AppLayout() {
         <header className="flex items-center gap-3 px-6 py-3 bg-surface border-b border-border">
           <h1 className="m-0 text-lg font-semibold shrink-0">RAG Builder</h1>
           <nav className="flex-1 flex items-center gap-4 min-w-0">
-            {isAuthenticated && navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                aria-label={link.ariaLabel}
-                className="text-sm text-primary font-medium no-underline hover:underline whitespace-nowrap"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {isAuthenticated &&
+              navLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  aria-label={link.ariaLabel}
+                  className="text-sm text-primary font-medium no-underline hover:underline whitespace-nowrap"
+                >
+                  {link.label}
+                </Link>
+              ))}
           </nav>
           {claims && (
             <span className="text-xs text-fg-muted hidden lg:inline shrink-0 max-w-[160px] truncate">
@@ -64,13 +65,62 @@ function AppLayout() {
         </header>
         <main className="max-w-[960px] w-full mx-auto px-8 py-8">
           <Routes>
-            <Route path="/" element={<RequireAuth><Navigate to="/step1" replace /></RequireAuth>} />
-            <Route path="/step1" element={<RequireAuth><Step1 /></RequireAuth>} />
-            <Route path="/step2" element={<RequireAuth><Step2 /></RequireAuth>} />
-            <Route path="/history" element={<RequireAuth><History /></RequireAuth>} />
-            <Route path="/organizations" element={<RequireSuperAdmin><Organizations /></RequireSuperAdmin>} />
-            <Route path="/roles" element={<RequireAuth><Roles /></RequireAuth>} />
-            <Route path="/users" element={<RequireAuth><Users /></RequireAuth>} />
+            <Route
+              path="/"
+              element={
+                <RequireAuth>
+                  <Navigate to="/step1" replace />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/step1"
+              element={
+                <RequireAuth>
+                  <Step1 />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/step2"
+              element={
+                <RequireAuth>
+                  <Step2 />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <RequireAuth>
+                  <History />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/organizations"
+              element={
+                <RequireSuperAdmin>
+                  <Organizations />
+                </RequireSuperAdmin>
+              }
+            />
+            <Route
+              path="/roles"
+              element={
+                <RequireAuth>
+                  <Roles />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/users"
+              element={
+                <RequireAuth>
+                  <Users />
+                </RequireAuth>
+              }
+            />
           </Routes>
         </main>
         <Toaster />

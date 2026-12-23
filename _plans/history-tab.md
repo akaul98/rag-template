@@ -12,6 +12,7 @@ Documents and Phase 1 recommendations are already persisted to PostgreSQL (`docu
 User's manual Step 2 provider _selections_ (overrides of the agent recommendation) are still session-only in `UploadContext` since they are not captured by any existing API call.
 
 Resolved spec questions:
+
 - History tab positioned **after Step 2** in the nav
 - **No entry limit** — never drop old entries
 - Row selection **updates the browser URL** (React Router navigate)
@@ -142,7 +143,7 @@ GET /api/history  →  HistoryResponse
 export interface HistoryItem {
   doc_id: string;
   filename: string;
-  uploaded_at: string;                          // ISO string
+  uploaded_at: string; // ISO string
   metadata: DocumentMetadata;
   recommendation: PipelineRecommendation | null;
   provider_recommendation: ProviderRecommendation | null;
@@ -154,7 +155,7 @@ export interface HistoryItem {
 ### 8. New API service call — `services/api.ts`
 
 ```ts
-export async function fetchHistory(): Promise<HistoryItem[]>
+export async function fetchHistory(): Promise<HistoryItem[]>;
 // GET /api/history  →  returns response.data.items
 ```
 
@@ -241,19 +242,20 @@ useEffect(() => {
 
 **Table columns:**
 
-| Column | Source |
-|---|---|
-| Filename | `item.filename` (truncate + tooltip) |
-| Uploaded | `item.uploaded_at` formatted |
-| Doc Type | `item.metadata.doc_type ?? "—"` |
-| Chunking Strategy | `item.recommendation?.chunking_strategy ?? "—"` |
+| Column            | Source                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| Filename          | `item.filename` (truncate + tooltip)                                                  |
+| Uploaded          | `item.uploaded_at` formatted                                                          |
+| Doc Type          | `item.metadata.doc_type ?? "—"`                                                       |
+| Chunking Strategy | `item.recommendation?.chunking_strategy ?? "—"`                                       |
 | Phase 2 Providers | Storage / Extraction / Embedding / Search from `item.provider_recommendation`, or "—" |
-| Action | "Load" button |
+| Action            | "Load" button                                                                         |
 
 **On "Load" click:**
+
 ```ts
 restoreItem(item);
-navigate("/step1");    // updates browser URL
+navigate("/step1"); // updates browser URL
 ```
 
 ---
@@ -267,25 +269,25 @@ navigate("/step1");    // updates browser URL
 
 ## Files to Create
 
-| File | Owner |
-|---|---|
-| `backend/app/api/routes/history.py` | backend-agent |
-| `frontend/src/pages/History.tsx` | frontend-agent (Table component) |
+| File                                | Owner                            |
+| ----------------------------------- | -------------------------------- |
+| `backend/app/api/routes/history.py` | backend-agent                    |
+| `frontend/src/pages/History.tsx`    | frontend-agent (Table component) |
 
 ## Files to Modify
 
-| File | Change summary |
-|---|---|
-| `backend/app/services/database.py` | Schema migration (ADD COLUMN); `db_save_provider_recommendation()`; update `db_get_history()` |
-| `backend/app/models/document.py` | Add `HistoryItem`, `HistoryResponse` |
-| `backend/app/api/routes/recommend_providers.py` | Persist provider rec after returning response |
-| `backend/app/main.py` | Register `/api/history` route |
-| `frontend/src/types/api.ts` | Add `HistoryItem` (with `provider_recommendation`) |
-| `frontend/src/services/api.ts` | Add `fetchHistory()` |
-| `frontend/src/contexts/UploadContext.tsx` | Replace `phase2Cache` with `selectionsCache`; add `restoredItem` signal |
-| `frontend/src/App.tsx` | Add `/history` route + nav link |
-| `frontend/src/pages/Step1.tsx` | Consume `restoredItem` |
-| `frontend/src/pages/Step2.tsx` | Write `selectionsCache`; consume `restoredItem` with DB-sourced `providerRec` |
+| File                                            | Change summary                                                                                |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `backend/app/services/database.py`              | Schema migration (ADD COLUMN); `db_save_provider_recommendation()`; update `db_get_history()` |
+| `backend/app/models/document.py`                | Add `HistoryItem`, `HistoryResponse`                                                          |
+| `backend/app/api/routes/recommend_providers.py` | Persist provider rec after returning response                                                 |
+| `backend/app/main.py`                           | Register `/api/history` route                                                                 |
+| `frontend/src/types/api.ts`                     | Add `HistoryItem` (with `provider_recommendation`)                                            |
+| `frontend/src/services/api.ts`                  | Add `fetchHistory()`                                                                          |
+| `frontend/src/contexts/UploadContext.tsx`       | Replace `phase2Cache` with `selectionsCache`; add `restoredItem` signal                       |
+| `frontend/src/App.tsx`                          | Add `/history` route + nav link                                                               |
+| `frontend/src/pages/Step1.tsx`                  | Consume `restoredItem`                                                                        |
+| `frontend/src/pages/Step2.tsx`                  | Write `selectionsCache`; consume `restoredItem` with DB-sourced `providerRec`                 |
 
 ---
 

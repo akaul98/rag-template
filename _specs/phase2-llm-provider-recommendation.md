@@ -36,13 +36,13 @@ Extend Phase 2 so that, after a document is uploaded and its metadata is known, 
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | RAG pipeline builder | Phase 2 pre-selects the best provider for each stage based on my document | I don't have to manually research which service fits my use case | P0 |
-| 2 | RAG pipeline builder | See a clear "recommended" badge on the suggested provider cards | I know which choices are agent-driven vs. my own overrides | P0 |
-| 3 | RAG pipeline builder | Override any recommended provider with a single click | I retain full control over the final pipeline | P0 |
-| 4 | RAG pipeline builder | Have chunk size, overlap, and top-k pre-filled from the recommendation | I don't have to re-tune parameters I already got from Phase 1 | P1 |
-| 5 | RAG pipeline builder | Use Phase 2 without a prior upload | I can still build pipelines for documents I haven't uploaded yet | P1 |
+| #   | Persona              | Want                                                                      | So That                                                          | Priority |
+| --- | -------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------- |
+| 1   | RAG pipeline builder | Phase 2 pre-selects the best provider for each stage based on my document | I don't have to manually research which service fits my use case | P0       |
+| 2   | RAG pipeline builder | See a clear "recommended" badge on the suggested provider cards           | I know which choices are agent-driven vs. my own overrides       | P0       |
+| 3   | RAG pipeline builder | Override any recommended provider with a single click                     | I retain full control over the final pipeline                    | P0       |
+| 4   | RAG pipeline builder | Have chunk size, overlap, and top-k pre-filled from the recommendation    | I don't have to re-tune parameters I already got from Phase 1    | P1       |
+| 5   | RAG pipeline builder | Use Phase 2 without a prior upload                                        | I can still build pipelines for documents I haven't uploaded yet | P1       |
 
 ---
 
@@ -65,13 +65,13 @@ Extend Phase 2 so that, after a document is uploaded and its metadata is known, 
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No document uploaded in Phase 1 | Phase 2 loads with no pre-selections; no recommendation call is made |
-| LLM returns an unknown provider ID | Fall back to no pre-selection for that stage; other stages still apply |
-| LLM call fails or times out | Show a dismissable inline warning; Phase 2 remains fully usable with manual selection |
-| User navigates back to Phase 1 and re-uploads a different document | Phase 2 recommendation is invalidated and re-fetched on next visit |
-| Loading state | Configure tab shows a skeleton or spinner; stage grids are not interactive until recommendation resolves |
+| Scenario                                                           | Expected Behaviour                                                                                       |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| No document uploaded in Phase 1                                    | Phase 2 loads with no pre-selections; no recommendation call is made                                     |
+| LLM returns an unknown provider ID                                 | Fall back to no pre-selection for that stage; other stages still apply                                   |
+| LLM call fails or times out                                        | Show a dismissable inline warning; Phase 2 remains fully usable with manual selection                    |
+| User navigates back to Phase 1 and re-uploads a different document | Phase 2 recommendation is invalidated and re-fetched on next visit                                       |
+| Loading state                                                      | Configure tab shows a skeleton or spinner; stage grids are not interactive until recommendation resolves |
 
 ---
 
@@ -103,12 +103,12 @@ Extend Phase 2 so that, after a document is uploaded and its metadata is known, 
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Should the recommendation call be triggered automatically on Phase 2 load, or only when the user clicks a "Recommend for me" button? | | | when he clicks recommend service provider|
-| 2 | If the user is on Phase 2 without having visited Phase 1 first, should there be a prompt to upload a document, or just silent no-op? | | | yes|
-| 3 | Should chunk_size / overlap / top_k from the Phase 2 recommendation overwrite values already set in Phase 1, or only apply if the user hasn't changed them? | | |yes it should be |
-| 4 | Should the "recommended" badge persist visually after the user overrides a stage, or disappear on override? | | yes it should preisistW| |
+| #   | Question                                                                                                                                                    | Owner | Due                     | Resolution                                |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------- | ----------------------------------------- |
+| 1   | Should the recommendation call be triggered automatically on Phase 2 load, or only when the user clicks a "Recommend for me" button?                        |       |                         | when he clicks recommend service provider |
+| 2   | If the user is on Phase 2 without having visited Phase 1 first, should there be a prompt to upload a document, or just silent no-op?                        |       |                         | yes                                       |
+| 3   | Should chunk_size / overlap / top_k from the Phase 2 recommendation overwrite values already set in Phase 1, or only apply if the user hasn't changed them? |       |                         | yes it should be                          |
+| 4   | Should the "recommended" badge persist visually after the user overrides a stage, or disappear on override?                                                 |       | yes it should preisistW |                                           |
 
 ---
 

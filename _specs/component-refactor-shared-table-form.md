@@ -42,15 +42,15 @@ The Organizations, Users, and Roles pages each duplicate their own table, slide-
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | Developer | A single `DataTable` component configured via a `columns` array prop | I don't have to copy-paste table markup for each new entity page | P0 |
-| 2 | Developer | A single `SlidePanel` shell with `children` for fields and a `deleteModal` slot | Open/close, backdrop, and button-bar logic live in one place | P0 |
-| 3 | Developer | A shared `ConfirmModal` with `title`, `description`, `onConfirm`, `onCancel`, `error` props | All delete confirmations look and behave consistently | P0 |
-| 4 | Developer | A `useEntityList` hook | Debounce + pagination + refresh logic is written and tested once | P0 |
-| 5 | Developer | A backend `AuditBase` + `SoftDeleteMixin` model | Audit field definitions live in one place and are inherited | P0 |
-| 6 | Developer | A shared `serialize_row` helper and `db_list_entity` function | Row serialisation and pagination query construction are not repeated per entity | P1 |
-| 7 | Developer | A `get_or_404` utility | Route handlers are concise and don't repeat the fetch-then-404 guard | P1 |
+| #   | Persona   | Want                                                                                        | So That                                                                         | Priority |
+| --- | --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------- |
+| 1   | Developer | A single `DataTable` component configured via a `columns` array prop                        | I don't have to copy-paste table markup for each new entity page                | P0       |
+| 2   | Developer | A single `SlidePanel` shell with `children` for fields and a `deleteModal` slot             | Open/close, backdrop, and button-bar logic live in one place                    | P0       |
+| 3   | Developer | A shared `ConfirmModal` with `title`, `description`, `onConfirm`, `onCancel`, `error` props | All delete confirmations look and behave consistently                           | P0       |
+| 4   | Developer | A `useEntityList` hook                                                                      | Debounce + pagination + refresh logic is written and tested once                | P0       |
+| 5   | Developer | A backend `AuditBase` + `SoftDeleteMixin` model                                             | Audit field definitions live in one place and are inherited                     | P0       |
+| 6   | Developer | A shared `serialize_row` helper and `db_list_entity` function                               | Row serialisation and pagination query construction are not repeated per entity | P1       |
+| 7   | Developer | A `get_or_404` utility                                                                      | Route handlers are concise and don't repeat the fetch-then-404 guard            | P1       |
 
 ---
 
@@ -72,13 +72,13 @@ No user-visible behaviour changes. All existing flows remain identical:
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No rows returned | `DataTable` renders the empty-state message passed via `emptyMessage` prop |
-| API fetch error | Error toast shown; table body stays empty — same as today |
-| Loading state | `DataTable` renders N skeleton rows (count set via `skeletonRows` prop, default 5) |
-| Saving in progress | `PanelActionBar` shows "Saving…" / "Updating…" — same as today |
-| Delete blocked (409) | `ConfirmModal` receives `error` prop and shows inline message — same as today |
+| Scenario             | Expected Behaviour                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| No rows returned     | `DataTable` renders the empty-state message passed via `emptyMessage` prop         |
+| API fetch error      | Error toast shown; table body stays empty — same as today                          |
+| Loading state        | `DataTable` renders N skeleton rows (count set via `skeletonRows` prop, default 5) |
+| Saving in progress   | `PanelActionBar` shows "Saving…" / "Updating…" — same as today                     |
+| Delete blocked (409) | `ConfirmModal` receives `error` prop and shows inline message — same as today      |
 
 ---
 
@@ -113,19 +113,19 @@ No user-visible behaviour changes. All existing flows remain identical:
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Should `DataTable` own its own pagination state, or receive `page`, `totalPages`, `onPageChange` as props (controlled)? | Adarsh | — | **Controlled** — pagination state lives in the parent page (via `useEntityList`) and is passed as props. |
-| 2 | Should `SlidePanel` accept a `deleteModal` slot prop, or should the delete confirmation modal remain fully owned by each page? | Adarsh | — | **Slot prop** — `SlidePanel` accepts `deleteModal` slot; delete modal is a shared `ConfirmModal` component. |
-| 3 | Should `DataTable` be designed with Step 1 / Step 2 / History in mind? | Adarsh | — | **No** — columns are passed as a separate array prop; Step 1/2/History not in scope for this iteration. |
-| 4 | Could a generic `db_list_entity` helper reduce the three paginated list functions? | Adarsh | — | **Yes** — implement `db_list_entity` with table name, searchable columns, extra filters, and SELECT columns as parameters. |
-| 5 | A single `serialize_row(row, uuid_cols, ts_cols)` to replace `_serialize_user_row` and `_serialize_role_row`? | Adarsh | — | **Yes** — implement shared `serialize_row`. |
-| 6 | A `get_or_404` async utility for the repeated fetch → 404 → guard pattern? | Adarsh | — | **Yes** — implement in `backend/app/api/deps.py`. |
-| 7 | Extract debounced-search + `refreshKey` + page-reset into `useEntityList` hook? | Adarsh | — | **Yes** — implement `useEntityList` returning `{ items, total, page, setPage, search, setSearch, loading, refresh }`. |
-| 8 | What should each column definition in the `columns` array look like? | Adarsh | — | **`{ key, label, render?, className? }`** — no additional properties needed for this iteration. |
-| 9 | Should `AuditBase` hold all 6 columns with `deleted_by`/`deleted_on` as optional, or use a `SoftDeleteMixin`? | Adarsh | — | **`AuditBase` (4 columns) + `SoftDeleteMixin` (2 columns)** — Orgs inherit `AuditBase` only; Users and Roles inherit both. Keeps the type contract strict. |
-| 10 | Should `PanelActionBar` hardcode the three-mode enum or accept fully prop-driven button definitions? | Adarsh | — | **Fully prop-driven** — button definitions passed as props for maximum flexibility across future entities. |
-| 11 | Should extra filters in `db_list_entity` be raw SQL fragments or structured `FilterSpec` objects? | Adarsh | — | **List of `(sql_fragment, params)` tuples** — flexible enough to handle `plan = %s`, `deleted_on IS NULL`, and any future condition. |
+| #   | Question                                                                                                                       | Owner  | Due | Resolution                                                                                                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | ------ | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Should `DataTable` own its own pagination state, or receive `page`, `totalPages`, `onPageChange` as props (controlled)?        | Adarsh | —   | **Controlled** — pagination state lives in the parent page (via `useEntityList`) and is passed as props.                                                   |
+| 2   | Should `SlidePanel` accept a `deleteModal` slot prop, or should the delete confirmation modal remain fully owned by each page? | Adarsh | —   | **Slot prop** — `SlidePanel` accepts `deleteModal` slot; delete modal is a shared `ConfirmModal` component.                                                |
+| 3   | Should `DataTable` be designed with Step 1 / Step 2 / History in mind?                                                         | Adarsh | —   | **No** — columns are passed as a separate array prop; Step 1/2/History not in scope for this iteration.                                                    |
+| 4   | Could a generic `db_list_entity` helper reduce the three paginated list functions?                                             | Adarsh | —   | **Yes** — implement `db_list_entity` with table name, searchable columns, extra filters, and SELECT columns as parameters.                                 |
+| 5   | A single `serialize_row(row, uuid_cols, ts_cols)` to replace `_serialize_user_row` and `_serialize_role_row`?                  | Adarsh | —   | **Yes** — implement shared `serialize_row`.                                                                                                                |
+| 6   | A `get_or_404` async utility for the repeated fetch → 404 → guard pattern?                                                     | Adarsh | —   | **Yes** — implement in `backend/app/api/deps.py`.                                                                                                          |
+| 7   | Extract debounced-search + `refreshKey` + page-reset into `useEntityList` hook?                                                | Adarsh | —   | **Yes** — implement `useEntityList` returning `{ items, total, page, setPage, search, setSearch, loading, refresh }`.                                      |
+| 8   | What should each column definition in the `columns` array look like?                                                           | Adarsh | —   | **`{ key, label, render?, className? }`** — no additional properties needed for this iteration.                                                            |
+| 9   | Should `AuditBase` hold all 6 columns with `deleted_by`/`deleted_on` as optional, or use a `SoftDeleteMixin`?                  | Adarsh | —   | **`AuditBase` (4 columns) + `SoftDeleteMixin` (2 columns)** — Orgs inherit `AuditBase` only; Users and Roles inherit both. Keeps the type contract strict. |
+| 10  | Should `PanelActionBar` hardcode the three-mode enum or accept fully prop-driven button definitions?                           | Adarsh | —   | **Fully prop-driven** — button definitions passed as props for maximum flexibility across future entities.                                                 |
+| 11  | Should extra filters in `db_list_entity` be raw SQL fragments or structured `FilterSpec` objects?                              | Adarsh | —   | **List of `(sql_fragment, params)` tuples** — flexible enough to handle `plan = %s`, `deleted_on IS NULL`, and any future condition.                       |
 
 ---
 

@@ -36,12 +36,12 @@ Add a "Generate Notebook" action alongside the existing "Generate Code" button s
 
 ## User Stories
 
-| #   | Persona                  | Want                                                            | So That                                                              | Priority |
-| --- | ------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
-| 1   | RAG pipeline builder     | Generate a Jupyter notebook of my selected pipeline             | I can run and tweak the pipeline cell-by-cell in my own environment  | P0       |
-| 2   | RAG pipeline builder     | See all package installs and keys collected in one setup cell   | I can configure my environment once before running the feature cells | P0       |
-| 3   | RAG pipeline builder     | Have each pipeline stage in its own cell                        | I can run, debug, and re-run individual stages independently         | P0       |
-| 4   | RAG pipeline builder     | Download the notebook as an `.ipynb` file                       | I can open it directly in Jupyter/VS Code without manual conversion  | P1       |
+| #   | Persona              | Want                                                          | So That                                                              | Priority |
+| --- | -------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
+| 1   | RAG pipeline builder | Generate a Jupyter notebook of my selected pipeline           | I can run and tweak the pipeline cell-by-cell in my own environment  | P0       |
+| 2   | RAG pipeline builder | See all package installs and keys collected in one setup cell | I can configure my environment once before running the feature cells | P0       |
+| 3   | RAG pipeline builder | Have each pipeline stage in its own cell                      | I can run, debug, and re-run individual stages independently         | P0       |
+| 4   | RAG pipeline builder | Download the notebook as an `.ipynb` file                     | I can open it directly in Jupyter/VS Code without manual conversion  | P1       |
 
 ---
 
@@ -61,13 +61,13 @@ Add a "Generate Notebook" action alongside the existing "Generate Code" button s
 
 ### Edge Cases & Empty States
 
-| Scenario                              | Expected Behaviour                                                                          |
+| Scenario                              | Expected Behaviour                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------ |
 | No providers / stages selected        | Button disabled or notebook contains a single explanatory cell noting nothing was selected |
-| A stage has no required keys/packages | Setup cell omits that entry; no empty install lines                                          |
-| No env vars required at all           | Setup cell still generated for package installs; keys section omitted gracefully            |
-| API / generation error               | User sees an inline error message; no partial file is downloaded                            |
-| Loading state                        | "Generate Notebook" shows a loading/generating indicator and is disabled while in flight    |
+| A stage has no required keys/packages | Setup cell omits that entry; no empty install lines                                        |
+| No env vars required at all           | Setup cell still generated for package installs; keys section omitted gracefully           |
+| API / generation error                | User sees an inline error message; no partial file is downloaded                           |
+| Loading state                         | "Generate Notebook" shows a loading/generating indicator and is disabled while in flight   |
 
 ---
 
@@ -97,13 +97,13 @@ Add a "Generate Notebook" action alongside the existing "Generate Code" button s
 
 ## Open Questions
 
-| #   | Question                                                                                      | Owner | Due | Resolution |
-| --- | --------------------------------------------------------------------------------------------- | ----- | --- | ---------- |
-| 1   | Should the notebook be downloaded as a file, previewed in-app, or both?                       |   as file download    |     |            |
-| 2   | Should package installs use `%pip install` cells, or be listed as a requirements comment?     |       |     |          yes  |
-| 3   | Are required keys rendered as `os.environ` placeholders, or as commented instructions?        |       |     |   commented         |
-| 4   | Is "Generate Notebook" available in both Phase 1 and Phase 2, or only one to start?           |       |  yes in both    |            |
-| 5   | Should each stage cell include its stage-label header comment like the current code blocks?   |       |    yes |            |
+| #   | Question                                                                                    | Owner            | Due         | Resolution |
+| --- | ------------------------------------------------------------------------------------------- | ---------------- | ----------- | ---------- |
+| 1   | Should the notebook be downloaded as a file, previewed in-app, or both?                     | as file download |             |            |
+| 2   | Should package installs use `%pip install` cells, or be listed as a requirements comment?   |                  |             | yes        |
+| 3   | Are required keys rendered as `os.environ` placeholders, or as commented instructions?      |                  |             | commented  |
+| 4   | Is "Generate Notebook" available in both Phase 1 and Phase 2, or only one to start?         |                  | yes in both |            |
+| 5   | Should each stage cell include its stage-label header comment like the current code blocks? |                  | yes         |            |
 
 ---
 

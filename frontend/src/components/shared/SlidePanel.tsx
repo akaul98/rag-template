@@ -7,7 +7,12 @@ interface SlidePanelProps {
   footer?: ReactNode;
 }
 
-export function SlidePanel({ title, onClose, children, footer }: SlidePanelProps) {
+export function SlidePanel({
+  title,
+  onClose,
+  children,
+  footer,
+}: SlidePanelProps) {
   return (
     <>
       <div

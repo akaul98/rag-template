@@ -26,24 +26,24 @@ Check the current Git branch, and abort this entire process if there are any unc
 
 From `$ARGUMENTS`, extract:
 
-1. `feature_title`  
-   - A short, human readable title in Title Case.  
+1. `feature_title`
+   - A short, human readable title in Title Case.
    - Example: "Card Component for Dashboard Stats".
 
-2. `feature_slug`  
-   - A git safe slug.  
-   - Rules:  
-     - Lowercase 
-     - Kebab-case 
-     - Only `a-z`, `0-9` and `-`  
-     - Replace spaces and punctuation with `-`  
-     - Collapse multiple `-` into one  
-     - Trim `-` from start and end  
-     - Maximum length 40 characters  
+2. `feature_slug`
+   - A git safe slug.
+   - Rules:
+     - Lowercase
+     - Kebab-case
+     - Only `a-z`, `0-9` and `-`
+     - Replace spaces and punctuation with `-`
+     - Collapse multiple `-` into one
+     - Trim `-` from start and end
+     - Maximum length 40 characters
    - Example: `card-component` or `card-component-dashboard`.
 
-3. `branch_name`  
-   - Format: `claude/feature/<feature_slug>`  
+3. `branch_name`
+   - Format: `claude/feature/<feature_slug>`
    - Example: `claude/feature/card-component`.
 
 If you cannot infer a sensible `feature_title` and `feature_slug`, ask the user to clarify instead of guessing.

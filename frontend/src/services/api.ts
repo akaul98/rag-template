@@ -49,14 +49,14 @@ client.interceptors.response.use(
       window.location.href = "/login";
     }
     return Promise.reject(err);
-  }
+  },
 );
 
 export type UploadProgressCallback = (progress: number) => void;
 
 export async function uploadDocument(
   file: File,
-  onProgress?: UploadProgressCallback
+  onProgress?: UploadProgressCallback,
 ): Promise<UploadResult> {
   const form = new FormData();
   form.append("file", file);
@@ -66,7 +66,7 @@ export async function uploadDocument(
       ? (progressEvent) => {
           if (progressEvent.total) {
             const percent = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
+              (progressEvent.loaded * 100) / progressEvent.total,
             );
             onProgress(percent);
           }
@@ -88,7 +88,7 @@ export async function uploadDocument(
 export async function recommendPipeline(
   docId: string,
   documentType?: string,
-  forceFresh?: boolean
+  forceFresh?: boolean,
 ): Promise<PipelineRecommendation> {
   const { data } = await client.post<PipelineRecommendation>("/recommend", {
     doc_id: docId,
@@ -100,11 +100,11 @@ export async function recommendPipeline(
 
 export async function recommendProviders(
   docId: string,
-  forceFresh?: boolean
+  forceFresh?: boolean,
 ): Promise<ProviderRecommendation> {
   const { data } = await client.post<ProviderRecommendation>(
     "/recommend-providers",
-    { doc_id: docId, ...(forceFresh ? { force_fresh: true } : {}) }
+    { doc_id: docId, ...(forceFresh ? { force_fresh: true } : {}) },
   );
   return data;
 }
@@ -115,11 +115,11 @@ export async function submitFeedback(payload: FeedbackRequest): Promise<void> {
 
 export async function getFeedback(
   recommendationId: string,
-  phase: 1 | 2
+  phase: 1 | 2,
 ): Promise<number | null> {
   const { data } = await client.get<{ rating: number | null }>(
     `/feedback/${recommendationId}`,
-    { params: { phase } }
+    { params: { phase } },
   );
   return data.rating;
 }
@@ -131,7 +131,7 @@ export async function fetchProviders(): Promise<ProviderCatalog> {
 
 export async function generateCode(
   selections: Selections,
-  params?: PipelineParams
+  params?: PipelineParams,
 ): Promise<GenerateResult> {
   const { data } = await client.post<GenerateResult>("/generate", {
     selections,
@@ -151,14 +151,17 @@ export async function listOrganizations(params?: {
   search?: string;
   plan?: string;
 }): Promise<OrganizationListResponse> {
-  const { data } = await client.get<OrganizationListResponse>("/organizations", {
-    params,
-  });
+  const { data } = await client.get<OrganizationListResponse>(
+    "/organizations",
+    {
+      params,
+    },
+  );
   return data;
 }
 
 export async function createOrganization(
-  data: OrganizationCreate
+  data: OrganizationCreate,
 ): Promise<Organization> {
   const { data: org } = await client.post<Organization>("/organizations", data);
   return org;
@@ -171,11 +174,11 @@ export async function getOrganization(id: string): Promise<Organization> {
 
 export async function updateOrganization(
   id: string,
-  data: OrganizationUpdate
+  data: OrganizationUpdate,
 ): Promise<Organization> {
   const { data: org } = await client.put<Organization>(
     `/organizations/${id}`,
-    data
+    data,
   );
   return org;
 }
@@ -185,11 +188,11 @@ export async function deleteOrganization(id: string): Promise<void> {
 }
 
 export async function checkOrgCode(
-  orgCode: string
+  orgCode: string,
 ): Promise<{ available: boolean }> {
   const { data } = await client.get<{ available: boolean }>(
     "/organizations/check-org-code",
-    { params: { org_code: orgCode } }
+    { params: { org_code: orgCode } },
   );
   return data;
 }
@@ -223,11 +226,11 @@ export async function deleteUser(id: string): Promise<void> {
 }
 
 export async function checkEmail(
-  email: string
+  email: string,
 ): Promise<{ available: boolean }> {
   const { data } = await client.get<{ available: boolean }>(
     "/users/check-email",
-    { params: { email } }
+    { params: { email } },
   );
   return data;
 }
@@ -261,18 +264,18 @@ export async function deleteRole(id: string): Promise<void> {
 }
 
 export async function checkRoleName(
-  name: string
+  name: string,
 ): Promise<{ available: boolean }> {
   const { data } = await client.get<{ available: boolean }>(
     "/roles/check-name",
-    { params: { name } }
+    { params: { name } },
   );
   return data;
 }
 
 export async function generateNotebook(
   selections: Selections,
-  params?: PipelineParams
+  params?: PipelineParams,
 ): Promise<void> {
   const { data } = await client.post<NotebookResult>("/generate-notebook", {
     selections,
@@ -291,7 +294,7 @@ export async function generateNotebook(
 
 export async function loginStep1(
   email: string,
-  orgCode: string
+  orgCode: string,
 ): Promise<{ message: string; masked_phone: string }> {
   const { data } = await client.post("/auth/login", {
     email,
@@ -303,7 +306,7 @@ export async function loginStep1(
 export async function verifyOtp(
   email: string,
   orgCode: string,
-  otp: string
+  otp: string,
 ): Promise<TokenResponse> {
   const { data } = await client.post<TokenResponse>("/auth/verify-otp", {
     email,

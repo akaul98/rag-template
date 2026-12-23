@@ -34,12 +34,12 @@ File uploads are currently global — any authenticated user can see every docum
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | Admin (e.g. Adarsh, org = ACC) | See all documents uploaded by anyone in my org | I have full visibility for governance and support | P0 |
-| 2 | Non-Admin user (e.g. Adam, org = ACC) | See only the documents I personally uploaded | My work is private from peers | P0 |
-| 3 | Any authenticated user | Never see documents from a different org | Org data stays isolated | P0 |
-| 4 | Backend | Capture uploader identity on every POST /upload | Ownership is auditable without extra steps | P0 |
+| #   | Persona                               | Want                                            | So That                                           | Priority |
+| --- | ------------------------------------- | ----------------------------------------------- | ------------------------------------------------- | -------- |
+| 1   | Admin (e.g. Adarsh, org = ACC)        | See all documents uploaded by anyone in my org  | I have full visibility for governance and support | P0       |
+| 2   | Non-Admin user (e.g. Adam, org = ACC) | See only the documents I personally uploaded    | My work is private from peers                     | P0       |
+| 3   | Any authenticated user                | Never see documents from a different org        | Org data stays isolated                           | P0       |
+| 4   | Backend                               | Capture uploader identity on every POST /upload | Ownership is auditable without extra steps        | P0       |
 
 ---
 
@@ -60,13 +60,13 @@ File uploads are currently global — any authenticated user can see every docum
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| User has never uploaded any files | History tab shows empty state ("No uploads yet") |
-| Admin's org has no uploads | Same empty state |
+| Scenario                                       | Expected Behaviour                                    |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| User has never uploaded any files              | History tab shows empty state ("No uploads yet")      |
+| Admin's org has no uploads                     | Same empty state                                      |
 | Document row has no `uploaded_by` (legacy row) | Row is hidden from non-Admins; Admin may still see it |
-| JWT missing `org_id` claim | `GET /api/history` returns 401 |
-| User's role is not recognised | Treated as non-Admin — sees own uploads only |
+| JWT missing `org_id` claim                     | `GET /api/history` returns 401                        |
+| User's role is not recognised                  | Treated as non-Admin — sees own uploads only          |
 
 ---
 
@@ -95,10 +95,10 @@ File uploads are currently global — any authenticated user can see every docum
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Which roles besides "Admin" should have full org-wide visibility? Only "Admin", or also "Manager"? | Adarsh | Before implementation | Admins|
-| 2 | Should legacy documents (no `org_id`) be visible to Admins of any org, or hidden entirely? | Adarsh | Before implementation | No Need will be trunkint the data|
+| #   | Question                                                                                           | Owner  | Due                   | Resolution                        |
+| --- | -------------------------------------------------------------------------------------------------- | ------ | --------------------- | --------------------------------- |
+| 1   | Which roles besides "Admin" should have full org-wide visibility? Only "Admin", or also "Manager"? | Adarsh | Before implementation | Admins                            |
+| 2   | Should legacy documents (no `org_id`) be visible to Admins of any org, or hidden entirely?         | Adarsh | Before implementation | No Need will be trunkint the data |
 
 ---
 

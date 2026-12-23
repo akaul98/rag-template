@@ -25,7 +25,7 @@ const ToggleGroupItem = React.forwardRef<
     ref={ref}
     className={cn(
       "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-hover-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ring-strong disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-surface data-[state=on]:text-primary data-[state=on]:shadow-sm",
-      className
+      className,
     )}
     {...props}
   >

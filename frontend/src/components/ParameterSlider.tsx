@@ -32,10 +32,7 @@ export function ParameterSlider({
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-center justify-between">
-        <label
-          htmlFor={id}
-          className="text-sm font-medium text-fg-muted"
-        >
+        <label htmlFor={id} className="text-sm font-medium text-fg-muted">
           {label}
         </label>
         <span className="text-sm font-semibold text-fg tabular-nums">

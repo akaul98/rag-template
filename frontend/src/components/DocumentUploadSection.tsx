@@ -54,7 +54,13 @@ function formatFileSize(bytes: number | undefined): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function MetadataItem({ label, value }: { label: string; value: string | number | undefined }) {
+function MetadataItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | number | undefined;
+}) {
   return (
     <div className="flex items-center justify-between py-1.5 border-b border-border last:border-b-0">
       <span className="text-xs text-fg-muted">{label}</span>
@@ -68,13 +74,27 @@ function UploadedDocumentInfo({ metadata }: { metadata: DocumentMetadata }) {
     <div className="mt-4 p-4 bg-hover-soft rounded-lg">
       <div className="flex items-center gap-2 mb-3">
         <div className="w-8 h-8 rounded bg-primary/20 flex items-center justify-center">
-          <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          <svg
+            className="w-4 h-4 text-primary"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
           </svg>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-fg truncate">{metadata.filename ?? "Document"}</p>
-          <p className="text-xs text-fg-muted">{formatFileSize(metadata.size_bytes)}</p>
+          <p className="text-sm font-medium text-fg truncate">
+            {metadata.filename ?? "Document"}
+          </p>
+          <p className="text-xs text-fg-muted">
+            {formatFileSize(metadata.size_bytes)}
+          </p>
         </div>
         <Badge variant="recommended">Uploaded</Badge>
       </div>
@@ -82,9 +102,18 @@ function UploadedDocumentInfo({ metadata }: { metadata: DocumentMetadata }) {
         <MetadataItem label="Type" value={metadata.mime_type} />
         <MetadataItem label="Pages" value={metadata.page_count} />
         <MetadataItem label="Language" value={metadata.language} />
-        {metadata.tables !== undefined && <MetadataItem label="Tables" value={metadata.tables} />}
-        {metadata.images !== undefined && <MetadataItem label="Images" value={metadata.images} />}
-        {metadata.is_scanned !== undefined && <MetadataItem label="Scanned" value={metadata.is_scanned ? "Yes" : "No"} />}
+        {metadata.tables !== undefined && (
+          <MetadataItem label="Tables" value={metadata.tables} />
+        )}
+        {metadata.images !== undefined && (
+          <MetadataItem label="Images" value={metadata.images} />
+        )}
+        {metadata.is_scanned !== undefined && (
+          <MetadataItem
+            label="Scanned"
+            value={metadata.is_scanned ? "Yes" : "No"}
+          />
+        )}
       </div>
     </div>
   );
@@ -189,7 +218,7 @@ export default function DocumentUploadSection({
             "bg-surface border-border-strong",
             "hover:border-primary hover:bg-primary/5",
             isDragging && "border-primary bg-primary/10",
-            isBusy && "pointer-events-none opacity-60"
+            isBusy && "pointer-events-none opacity-60",
           )}
           onClick={openPicker}
           onDragOver={handleDragOver}
@@ -197,7 +226,9 @@ export default function DocumentUploadSection({
           onDrop={handleDrop}
           role="button"
           tabIndex={0}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openPicker(); }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") openPicker();
+          }}
           aria-label="Upload document"
         >
           <input
@@ -213,8 +244,18 @@ export default function DocumentUploadSection({
           {!isBusy && (
             <>
               <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-primary/20 flex items-center justify-center">
-                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                <svg
+                  className="w-6 h-6 text-primary"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                  />
                 </svg>
               </div>
               <p className="text-sm font-medium text-fg mb-1">
@@ -237,7 +278,9 @@ export default function DocumentUploadSection({
 
           {processing && (
             <div role="status" aria-live="polite">
-              <p className="text-sm text-fg-muted mb-3">Processing document...</p>
+              <p className="text-sm text-fg-muted mb-3">
+                Processing document...
+              </p>
               <Progress indeterminate className="max-w-xs mx-auto" />
             </div>
           )}

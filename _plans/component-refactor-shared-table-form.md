@@ -12,19 +12,19 @@ Pure mechanical extraction — no logic changes, no new features, no API contrac
 
 ## Current Duplication Inventory
 
-| Location | What is duplicated |
-|---|---|
-| `Organizations.tsx`, `Users.tsx`, `Roles.tsx` | `FieldGroup` component (identical, 12 lines each) |
-| Same three files | `type Mode = "view" \| "edit" \| "create"` |
-| Same three files | `SkeletonRows` component (identical markup) |
-| Same three files | Table + pagination bar markup |
-| Same three files | Slide-in panel shell (backdrop div + drawer div + close button) |
-| Same three files | Button-bar logic inside each panel (view/edit/create branches) |
-| Same three files | Debounced-search + `refreshKey` + page-reset `useState` and `useEffect` chain |
-| `database.py` | `_serialize_user_row`, `_serialize_role_row` (identical logic, different UUID columns); orgs serialise inline |
-| `database.py` | `db_list_organizations`, `db_list_users`, `db_list_roles` share identical WHERE-builder, COUNT, paginate, LIMIT/OFFSET skeleton |
-| Route handlers | `fetch entity → raise 404 if None` repeated at top of every GET/PUT/DELETE handler |
-| `models/` | Six audit column declarations repeated in `OrganizationResponse`, `UserResponse`, `RoleResponse` |
+| Location                                      | What is duplicated                                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Organizations.tsx`, `Users.tsx`, `Roles.tsx` | `FieldGroup` component (identical, 12 lines each)                                                                               |
+| Same three files                              | `type Mode = "view" \| "edit" \| "create"`                                                                                      |
+| Same three files                              | `SkeletonRows` component (identical markup)                                                                                     |
+| Same three files                              | Table + pagination bar markup                                                                                                   |
+| Same three files                              | Slide-in panel shell (backdrop div + drawer div + close button)                                                                 |
+| Same three files                              | Button-bar logic inside each panel (view/edit/create branches)                                                                  |
+| Same three files                              | Debounced-search + `refreshKey` + page-reset `useState` and `useEffect` chain                                                   |
+| `database.py`                                 | `_serialize_user_row`, `_serialize_role_row` (identical logic, different UUID columns); orgs serialise inline                   |
+| `database.py`                                 | `db_list_organizations`, `db_list_users`, `db_list_roles` share identical WHERE-builder, COUNT, paginate, LIMIT/OFFSET skeleton |
+| Route handlers                                | `fetch entity → raise 404 if None` repeated at top of every GET/PUT/DELETE handler                                              |
+| `models/`                                     | Six audit column declarations repeated in `OrganizationResponse`, `UserResponse`, `RoleResponse`                                |
 
 ---
 
@@ -52,11 +52,11 @@ SoftDeleteMixin(BaseModel)
 
 **Files to modify** (parallel — no interdependency):
 
-| File | Change |
-|---|---|
+| File                                 | Change                                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `backend/app/models/organization.py` | `OrganizationResponse` inherits `AuditBase` — remove the four duplicated audit fields from the class body |
-| `backend/app/models/users.py` | `UserResponse` inherits `AuditBase, SoftDeleteMixin` — remove all six audit fields from the class body |
-| `backend/app/models/roles.py` | `RoleResponse` inherits `AuditBase, SoftDeleteMixin` — remove all six audit fields from the class body |
+| `backend/app/models/users.py`        | `UserResponse` inherits `AuditBase, SoftDeleteMixin` — remove all six audit fields from the class body    |
+| `backend/app/models/roles.py`        | `RoleResponse` inherits `AuditBase, SoftDeleteMixin` — remove all six audit fields from the class body    |
 
 Import in each: `from app.models.base import AuditBase, SoftDeleteMixin`
 
@@ -88,11 +88,11 @@ Note: add a fourth param `nullable_uuid_cols: list[str] = ()` to cover `org_id` 
 
 **Then replace the three current serialisers:**
 
-| Old | Replacement |
-|---|---|
-| `_serialize_user_row(row)` | `serialize_row(row, uuid_cols=["id"], nullable_uuid_cols=["org_id", "role_id"], ts_cols=["created_on", "updated_on"], nullable_ts_cols=["deleted_on"])` |
-| `_serialize_role_row(row)` | `serialize_row(row, uuid_cols=["id"], ts_cols=["created_on", "updated_on"], nullable_ts_cols=["deleted_on"])` |
-| Inline org serialisation (inside `db_list_organizations`, `db_get_organization`, `db_create_organization`, `db_update_organization`) | `serialize_row(row, uuid_cols=["org_id"], ts_cols=["created_on", "updated_on"])` |
+| Old                                                                                                                                  | Replacement                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `_serialize_user_row(row)`                                                                                                           | `serialize_row(row, uuid_cols=["id"], nullable_uuid_cols=["org_id", "role_id"], ts_cols=["created_on", "updated_on"], nullable_ts_cols=["deleted_on"])` |
+| `_serialize_role_row(row)`                                                                                                           | `serialize_row(row, uuid_cols=["id"], ts_cols=["created_on", "updated_on"], nullable_ts_cols=["deleted_on"])`                                           |
+| Inline org serialisation (inside `db_list_organizations`, `db_get_organization`, `db_create_organization`, `db_update_organization`) | `serialize_row(row, uuid_cols=["org_id"], ts_cols=["created_on", "updated_on"])`                                                                        |
 
 Delete `_serialize_user_row` and `_serialize_role_row` after all call sites are updated.
 
@@ -120,6 +120,7 @@ def _db_list_entity(
 ```
 
 Internal logic (runs inside `_run()` in a thread):
+
 1. Collect all non-None filter tuples → build `WHERE` clause and `params` list
 2. `SELECT COUNT(*)` with WHERE → `total`
 3. `SELECT select_sql WHERE … ORDER BY order_by LIMIT %s OFFSET %s`
@@ -129,6 +130,7 @@ Internal logic (runs inside `_run()` in a thread):
 **Then refactor the three list functions** to delegate to `_db_list_entity`:
 
 **`db_list_organizations`**: passes
+
 - `select_sql` = current inline SELECT string
 - `count_sql` = `"SELECT COUNT(*) FROM organizations"`
 - `base_filters` = `[]` (no soft-delete filter)
@@ -138,6 +140,7 @@ Internal logic (runs inside `_run()` in a thread):
 - `order_by` = `"created_on DESC"`
 
 **`db_list_roles`**: passes
+
 - `select_sql` = `_ROLE_SELECT`
 - `count_sql` = `"SELECT COUNT(*) FROM roles"`
 - `base_filters` = `[("deleted_on IS NULL", [])]`
@@ -147,6 +150,7 @@ Internal logic (runs inside `_run()` in a thread):
 - `order_by` = `"name"`
 
 **`db_list_users`**: The Users query uses a three-table JOIN (`_USER_SELECT`) with table-aliased columns (`u.deleted_on`, etc.). The COUNT also needs the JOIN (`FROM users u`). Pass both full SQL strings; `_db_list_entity` is flexible enough to handle this because it only needs `select_sql` and `count_sql`:
+
 - `select_sql` = `_USER_SELECT` (the join query)
 - `count_sql` = `"SELECT COUNT(*) FROM users u"`
 - `base_filters` = `[("u.deleted_on IS NULL", [])]`
@@ -176,13 +180,14 @@ async def get_or_404(coro: Any, detail: str = "Not found") -> dict:
 
 **Files to modify** (parallel):
 
-| File | Pattern to replace |
-|---|---|
+| File                                      | Pattern to replace                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `backend/app/api/routes/organizations.py` | Every `row = await db_get_organization(id); if row is None: raise HTTPException(404, ...)` block |
-| `backend/app/api/routes/users.py` | Same pattern for `db_get_user` |
-| `backend/app/api/routes/roles.py` | Same pattern for `db_get_role` |
+| `backend/app/api/routes/users.py`         | Same pattern for `db_get_user`                                                                   |
+| `backend/app/api/routes/roles.py`         | Same pattern for `db_get_role`                                                                   |
 
 Call site becomes:
+
 ```python
 row = await get_or_404(db_get_role(role_id), detail="Role not found")
 ```
@@ -202,6 +207,7 @@ Create four files (all are independent of each other — parallelisable):
 #### `frontend/src/components/shared/FieldGroup.tsx`
 
 Props:
+
 ```
 label: string
 error?: string
@@ -217,6 +223,7 @@ Export as named export: `export function FieldGroup(...)`.
 #### `frontend/src/components/shared/ConfirmModal.tsx`
 
 Props:
+
 ```
 title: string
 description: React.ReactNode
@@ -236,17 +243,19 @@ Export as named export: `export function ConfirmModal(...)`.
 #### `frontend/src/components/shared/PanelActionBar.tsx`
 
 Button definition interface (also exported for use at call sites):
+
 ```typescript
 export interface ActionButton {
-  label: string
-  onClick: () => void
-  variant?: "default" | "secondary" | "destructive"
-  disabled?: boolean
-  flex1?: boolean
+  label: string;
+  onClick: () => void;
+  variant?: "default" | "secondary" | "destructive";
+  disabled?: boolean;
+  flex1?: boolean;
 }
 ```
 
 Props:
+
 ```
 buttons: ActionButton[]
 ```
@@ -260,6 +269,7 @@ Export: `export function PanelActionBar(...)` and `export type { ActionButton }`
 #### `frontend/src/components/shared/SlidePanel.tsx`
 
 Props:
+
 ```
 title: string
 onClose: () => void
@@ -269,7 +279,8 @@ deleteModal?: React.ReactNode  (the ConfirmModal slot)
 ```
 
 Body:
-- Backdrop `<div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} aria-hidden />` 
+
+- Backdrop `<div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} aria-hidden />`
 - Drawer `<div role="dialog" aria-label={title} className="fixed right-0 top-0 h-full w-full max-w-md bg-surface border-l border-border shadow-xl z-50 flex flex-col overflow-y-auto">`
   - Header row with `{title}` + close button SVG
   - `<div className="flex flex-col gap-4 px-6 py-5 flex-1">{children}</div>`
@@ -283,35 +294,38 @@ Export as named export: `export function SlidePanel(...)`.
 #### `frontend/src/components/shared/DataTable.tsx`
 
 Column definition interface (also exported):
+
 ```typescript
 export interface ColumnDef<T> {
-  key: string
-  label: string
-  render?: (row: T) => React.ReactNode
-  className?: string
+  key: string;
+  label: string;
+  render?: (row: T) => React.ReactNode;
+  className?: string;
 }
 ```
 
 Props:
+
 ```typescript
 interface DataTableProps<T> {
-  columns: ColumnDef<T>[]
-  rows: T[]
-  loading: boolean
-  emptyMessage?: React.ReactNode
-  skeletonRows?: number          // default 5
-  onRowClick?: (row: T) => void
-  getRowKey: (row: T) => string  // extracts the React key from a row
+  columns: ColumnDef<T>[];
+  rows: T[];
+  loading: boolean;
+  emptyMessage?: React.ReactNode;
+  skeletonRows?: number; // default 5
+  onRowClick?: (row: T) => void;
+  getRowKey: (row: T) => string; // extracts the React key from a row
   // Controlled pagination
-  page: number
-  totalPages: number
-  total: number
-  pageSize: number
-  onPageChange: (page: number) => void
+  page: number;
+  totalPages: number;
+  total: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
 }
 ```
 
 Body sections:
+
 1. `<div className="overflow-x-auto bg-surface border border-border rounded-lg">` wrapping the `<Table>` component
 2. `<TableHeader>` built from `columns.map(col => <TableHead className={col.className}>{col.label}</TableHead>)`
 3. `<TableBody>`:
@@ -335,27 +349,28 @@ Export: `export function DataTable<T>(...)` — TypeScript generic function comp
 ```typescript
 interface UseEntityListOptions<T> {
   fetcher: (params: {
-    page: number
-    page_size: number
-    search?: string
-  }) => Promise<{ items: T[]; total: number; page: number; page_size: number }>
-  pageSize?: number
-  extraDeps?: React.DependencyList  // e.g. [planFilter] for Organizations
+    page: number;
+    page_size: number;
+    search?: string;
+  }) => Promise<{ items: T[]; total: number; page: number; page_size: number }>;
+  pageSize?: number;
+  extraDeps?: React.DependencyList; // e.g. [planFilter] for Organizations
 }
 
 interface UseEntityListResult<T> {
-  items: T[]
-  total: number
-  page: number
-  setPage: (p: number) => void
-  search: string
-  setSearch: (s: string) => void
-  loading: boolean
-  refresh: () => void
+  items: T[];
+  total: number;
+  page: number;
+  setPage: (p: number) => void;
+  search: string;
+  setSearch: (s: string) => void;
+  loading: boolean;
+  refresh: () => void;
 }
 ```
 
 Internal implementation:
+
 - `useState` for `items`, `total`, `page` (init: 1), `search`, `debouncedSearch`, `loading`, `refreshKey`
 - `useEffect([search])` → 300 ms debounce that sets `debouncedSearch` and resets `page` to 1
 - `useEffect([extraDeps])` (separate effect) → resets `page` to 1 when any extra dep changes
@@ -371,23 +386,30 @@ Internal implementation:
 Apply to **Organizations.tsx**, **Users.tsx**, and **Roles.tsx** in sequence (do Organizations first as the reference, then verify, then repeat for Users and Roles).
 
 #### Imports to add (all three pages)
+
 ```typescript
-import { DataTable, type ColumnDef } from "@/components/shared/DataTable"
-import { SlidePanel } from "@/components/shared/SlidePanel"
-import { ConfirmModal } from "@/components/shared/ConfirmModal"
-import { FieldGroup } from "@/components/shared/FieldGroup"
-import { PanelActionBar, type ActionButton } from "@/components/shared/PanelActionBar"
-import { useEntityList } from "@/hooks/useEntityList"
+import { DataTable, type ColumnDef } from "@/components/shared/DataTable";
+import { SlidePanel } from "@/components/shared/SlidePanel";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { FieldGroup } from "@/components/shared/FieldGroup";
+import {
+  PanelActionBar,
+  type ActionButton,
+} from "@/components/shared/PanelActionBar";
+import { useEntityList } from "@/hooks/useEntityList";
 ```
 
 #### Remove from each page file
+
 - Local `FieldGroup` interface + function (3 × ~12 lines)
 - Local `type Mode = ...` (keep in panel component — it is still page-local)
 - Local `SkeletonRows` component (3 × ~15 lines)
 - The `<div className="overflow-x-auto ..."><Table>...</Table></div>` and pagination bar JSX block
 
 #### Replace page-level state with hook
+
 **Before (Organizations — 13 `useState` calls):**
+
 ```tsx
 const [orgs, setOrgs] = useState<Organization[]>([]);
 const [total, setTotal] = useState(0);
@@ -400,18 +422,31 @@ const [refreshKey, setRefreshKey] = useState(0);
 ```
 
 **After:**
-```tsx
-const [planFilter, setPlanFilter] = useState("");  // Organizations-only extra filter
 
-const { items: orgs, total, page, setPage, search, setSearch, loading, refresh } =
-  useEntityList({
-    fetcher: useCallback(
-      (params) => listOrganizations({ ...params, ...(planFilter ? { plan: planFilter } : {}) }),
-      [planFilter]
-    ),
-    pageSize: PAGE_SIZE,
-    extraDeps: [planFilter],
-  });
+```tsx
+const [planFilter, setPlanFilter] = useState(""); // Organizations-only extra filter
+
+const {
+  items: orgs,
+  total,
+  page,
+  setPage,
+  search,
+  setSearch,
+  loading,
+  refresh,
+} = useEntityList({
+  fetcher: useCallback(
+    (params) =>
+      listOrganizations({
+        ...params,
+        ...(planFilter ? { plan: planFilter } : {}),
+      }),
+    [planFilter],
+  ),
+  pageSize: PAGE_SIZE,
+  extraDeps: [planFilter],
+});
 ```
 
 Users and Roles have no `extraDeps`.
@@ -419,39 +454,108 @@ Users and Roles have no `extraDeps`.
 #### Column definitions (defined inside the component, above the JSX return)
 
 **Organizations:**
+
 ```tsx
 const columns: ColumnDef<Organization>[] = [
-  { key: "name", label: "Name", render: (o) => <span className="font-medium">{o.name}</span> },
-  { key: "org_code", label: "Org Code", render: (o) => <span className="font-mono text-fg-muted">{o.org_code}</span> },
-  { key: "plan_selected", label: "Plan", render: (o) => <Badge variant="muted">{o.plan_selected}</Badge> },
-  { key: "contact_person", label: "Contact Person", className: "text-fg-muted" },
-  { key: "created_on", label: "Created", render: (o) => <span className="text-fg-muted whitespace-nowrap">{formatDate(o.created_on)}</span> },
+  {
+    key: "name",
+    label: "Name",
+    render: (o) => <span className="font-medium">{o.name}</span>,
+  },
+  {
+    key: "org_code",
+    label: "Org Code",
+    render: (o) => (
+      <span className="font-mono text-fg-muted">{o.org_code}</span>
+    ),
+  },
+  {
+    key: "plan_selected",
+    label: "Plan",
+    render: (o) => <Badge variant="muted">{o.plan_selected}</Badge>,
+  },
+  {
+    key: "contact_person",
+    label: "Contact Person",
+    className: "text-fg-muted",
+  },
+  {
+    key: "created_on",
+    label: "Created",
+    render: (o) => (
+      <span className="text-fg-muted whitespace-nowrap">
+        {formatDate(o.created_on)}
+      </span>
+    ),
+  },
 ];
 ```
 
 **Users:**
+
 ```tsx
 const columns: ColumnDef<User>[] = [
-  { key: "name", label: "Name", render: (u) => <span className="font-medium">{u.name}</span> },
+  {
+    key: "name",
+    label: "Name",
+    render: (u) => <span className="font-medium">{u.name}</span>,
+  },
   { key: "email", label: "Email", className: "text-fg-muted" },
-  { key: "org_name", label: "Organization", render: (u) => <span className="text-fg-muted">{u.org_name ?? "—"}</span> },
-  { key: "role_name", label: "Role", render: (u) => <span className="text-fg-muted">{u.role_name ?? "—"}</span> },
-  { key: "created_on", label: "Created", render: (u) => <span className="text-fg-muted whitespace-nowrap">{formatDate(u.created_on)}</span> },
+  {
+    key: "org_name",
+    label: "Organization",
+    render: (u) => <span className="text-fg-muted">{u.org_name ?? "—"}</span>,
+  },
+  {
+    key: "role_name",
+    label: "Role",
+    render: (u) => <span className="text-fg-muted">{u.role_name ?? "—"}</span>,
+  },
+  {
+    key: "created_on",
+    label: "Created",
+    render: (u) => (
+      <span className="text-fg-muted whitespace-nowrap">
+        {formatDate(u.created_on)}
+      </span>
+    ),
+  },
 ];
 ```
 
 **Roles:**
+
 ```tsx
 const columns: ColumnDef<Role>[] = [
-  { key: "name", label: "Role Name", render: (r) => (
-    <span className="flex items-center gap-2 font-medium">
-      {r.name}
-      {SEEDED_NAMES.has(r.name) && <LockIcon />}
-    </span>
-  )},
+  {
+    key: "name",
+    label: "Role Name",
+    render: (r) => (
+      <span className="flex items-center gap-2 font-medium">
+        {r.name}
+        {SEEDED_NAMES.has(r.name) && <LockIcon />}
+      </span>
+    ),
+  },
   { key: "created_by", label: "Created By", className: "text-fg-muted" },
-  { key: "created_on", label: "Created On", render: (r) => <span className="text-fg-muted whitespace-nowrap">{formatDate(r.created_on)}</span> },
-  { key: "updated_on", label: "Updated On", render: (r) => <span className="text-fg-muted whitespace-nowrap">{formatDate(r.updated_on)}</span> },
+  {
+    key: "created_on",
+    label: "Created On",
+    render: (r) => (
+      <span className="text-fg-muted whitespace-nowrap">
+        {formatDate(r.created_on)}
+      </span>
+    ),
+  },
+  {
+    key: "updated_on",
+    label: "Updated On",
+    render: (r) => (
+      <span className="text-fg-muted whitespace-nowrap">
+        {formatDate(r.updated_on)}
+      </span>
+    ),
+  },
 ];
 ```
 
@@ -460,9 +564,9 @@ const columns: ColumnDef<Role>[] = [
 ```tsx
 <DataTable
   columns={columns}
-  rows={orgs}           // or users / roles
+  rows={orgs} // or users / roles
   loading={loading}
-  getRowKey={(o) => o.org_id}   // or o.id for users/roles
+  getRowKey={(o) => o.org_id} // or o.id for users/roles
   onRowClick={openView}
   emptyMessage={<>No organizations found.</>}
   page={page}
@@ -476,30 +580,42 @@ const columns: ColumnDef<Role>[] = [
 #### Replace panel JSX with `SlidePanel` + `ConfirmModal`
 
 ```tsx
-{panelOpen && (
-  <SlidePanel
-    title={panelTitle}
-    onClose={closePanel}
-    footer={
-      <PanelActionBar buttons={buildButtons(mode, saving, { onEdit, onCancelEdit, onDelete, handleSubmit, onClose: closePanel })} />
-    }
-    deleteModal={
-      deleteTarget ? (
-        <ConfirmModal
-          title="Delete organization?"
-          description={<>...</>}
-          error={deleteError}
-          onConfirm={handleDelete}
-          onCancel={() => setDeleteTarget(null)}
+{
+  panelOpen && (
+    <SlidePanel
+      title={panelTitle}
+      onClose={closePanel}
+      footer={
+        <PanelActionBar
+          buttons={buildButtons(mode, saving, {
+            onEdit,
+            onCancelEdit,
+            onDelete,
+            handleSubmit,
+            onClose: closePanel,
+          })}
         />
-      ) : undefined
-    }
-  >
-    {/* entity-specific field groups */}
-    <FieldGroup label="Name" error={errors.name}>...</FieldGroup>
-    ...
-  </SlidePanel>
-)}
+      }
+      deleteModal={
+        deleteTarget ? (
+          <ConfirmModal
+            title="Delete organization?"
+            description={<>...</>}
+            error={deleteError}
+            onConfirm={handleDelete}
+            onCancel={() => setDeleteTarget(null)}
+          />
+        ) : undefined
+      }
+    >
+      {/* entity-specific field groups */}
+      <FieldGroup label="Name" error={errors.name}>
+        ...
+      </FieldGroup>
+      ...
+    </SlidePanel>
+  );
+}
 ```
 
 #### Button array construction
@@ -507,6 +623,7 @@ const columns: ColumnDef<Role>[] = [
 Each page builds its own `ActionButton[]` based on `mode` and any entity-specific guards (e.g. `isSeeded` in Roles). This is computed inline where the `<PanelActionBar>` is used — no helper function needed.
 
 **Organisations / Users (no special guards):**
+
 ```tsx
 buttons={
   mode === "view" ? [
@@ -523,6 +640,7 @@ buttons={
 ```
 
 **Roles (seeded guard in view mode):**
+
 ```tsx
 buttons={
   mode === "view" ? (isSeeded ? [
@@ -541,13 +659,13 @@ buttons={
 **File to create:** `frontend/src/components/shared/index.ts`
 
 ```typescript
-export { DataTable } from "./DataTable"
-export type { ColumnDef } from "./DataTable"
-export { SlidePanel } from "./SlidePanel"
-export { ConfirmModal } from "./ConfirmModal"
-export { FieldGroup } from "./FieldGroup"
-export { PanelActionBar } from "./PanelActionBar"
-export type { ActionButton } from "./PanelActionBar"
+export { DataTable } from "./DataTable";
+export type { ColumnDef } from "./DataTable";
+export { SlidePanel } from "./SlidePanel";
+export { ConfirmModal } from "./ConfirmModal";
+export { FieldGroup } from "./FieldGroup";
+export { PanelActionBar } from "./PanelActionBar";
+export type { ActionButton } from "./PanelActionBar";
 ```
 
 Pages then import from `@/components/shared` instead of individual paths.
@@ -556,27 +674,27 @@ Pages then import from `@/components/shared` instead of individual paths.
 
 ## Files Created / Modified
 
-| Action | File | Change summary |
-|---|---|---|
-| **Create** | `backend/app/models/base.py` | `AuditBase` (4 audit cols), `SoftDeleteMixin` (2 delete cols) |
-| Modify | `backend/app/models/organization.py` | `OrganizationResponse` inherits `AuditBase` |
-| Modify | `backend/app/models/users.py` | `UserResponse` inherits `AuditBase, SoftDeleteMixin` |
-| Modify | `backend/app/models/roles.py` | `RoleResponse` inherits `AuditBase, SoftDeleteMixin` |
-| Modify | `backend/app/services/database.py` | Add `serialize_row`; add `_db_list_entity`; refactor `db_list_*`; remove `_serialize_user_row`, `_serialize_role_row` |
-| **Create** | `backend/app/api/deps.py` | `get_or_404` async utility |
-| Modify | `backend/app/api/routes/organizations.py` | Use `get_or_404`; import from `deps` |
-| Modify | `backend/app/api/routes/users.py` | Use `get_or_404`; import from `deps` |
-| Modify | `backend/app/api/routes/roles.py` | Use `get_or_404`; import from `deps` |
-| **Create** | `frontend/src/components/shared/FieldGroup.tsx` | Extracted from all 3 page files |
-| **Create** | `frontend/src/components/shared/ConfirmModal.tsx` | Extracted + parameterised from `DeleteConfirm` in all 3 pages |
-| **Create** | `frontend/src/components/shared/PanelActionBar.tsx` | Extracted button-bar; prop-driven `ActionButton[]` |
-| **Create** | `frontend/src/components/shared/SlidePanel.tsx` | Extracted panel shell; accepts `footer` and `deleteModal` slots |
-| **Create** | `frontend/src/components/shared/DataTable.tsx` | Generic table + skeleton + empty state + pagination |
-| **Create** | `frontend/src/components/shared/index.ts` | Barrel export |
-| **Create** | `frontend/src/hooks/useEntityList.ts` | Debounce + pagination + refreshKey hook |
-| Modify | `frontend/src/pages/Organizations.tsx` | Remove duplicates; use shared components + hook |
-| Modify | `frontend/src/pages/Users.tsx` | Remove duplicates; use shared components + hook |
-| Modify | `frontend/src/pages/Roles.tsx` | Remove duplicates; use shared components + hook |
+| Action     | File                                                | Change summary                                                                                                        |
+| ---------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Create** | `backend/app/models/base.py`                        | `AuditBase` (4 audit cols), `SoftDeleteMixin` (2 delete cols)                                                         |
+| Modify     | `backend/app/models/organization.py`                | `OrganizationResponse` inherits `AuditBase`                                                                           |
+| Modify     | `backend/app/models/users.py`                       | `UserResponse` inherits `AuditBase, SoftDeleteMixin`                                                                  |
+| Modify     | `backend/app/models/roles.py`                       | `RoleResponse` inherits `AuditBase, SoftDeleteMixin`                                                                  |
+| Modify     | `backend/app/services/database.py`                  | Add `serialize_row`; add `_db_list_entity`; refactor `db_list_*`; remove `_serialize_user_row`, `_serialize_role_row` |
+| **Create** | `backend/app/api/deps.py`                           | `get_or_404` async utility                                                                                            |
+| Modify     | `backend/app/api/routes/organizations.py`           | Use `get_or_404`; import from `deps`                                                                                  |
+| Modify     | `backend/app/api/routes/users.py`                   | Use `get_or_404`; import from `deps`                                                                                  |
+| Modify     | `backend/app/api/routes/roles.py`                   | Use `get_or_404`; import from `deps`                                                                                  |
+| **Create** | `frontend/src/components/shared/FieldGroup.tsx`     | Extracted from all 3 page files                                                                                       |
+| **Create** | `frontend/src/components/shared/ConfirmModal.tsx`   | Extracted + parameterised from `DeleteConfirm` in all 3 pages                                                         |
+| **Create** | `frontend/src/components/shared/PanelActionBar.tsx` | Extracted button-bar; prop-driven `ActionButton[]`                                                                    |
+| **Create** | `frontend/src/components/shared/SlidePanel.tsx`     | Extracted panel shell; accepts `footer` and `deleteModal` slots                                                       |
+| **Create** | `frontend/src/components/shared/DataTable.tsx`      | Generic table + skeleton + empty state + pagination                                                                   |
+| **Create** | `frontend/src/components/shared/index.ts`           | Barrel export                                                                                                         |
+| **Create** | `frontend/src/hooks/useEntityList.ts`               | Debounce + pagination + refreshKey hook                                                                               |
+| Modify     | `frontend/src/pages/Organizations.tsx`              | Remove duplicates; use shared components + hook                                                                       |
+| Modify     | `frontend/src/pages/Users.tsx`                      | Remove duplicates; use shared components + hook                                                                       |
+| Modify     | `frontend/src/pages/Roles.tsx`                      | Remove duplicates; use shared components + hook                                                                       |
 
 ---
 

@@ -78,15 +78,15 @@ _SEEDED_ROLE_NAMES: frozenset[str] = frozenset({"Admin", "Manager", "User", "Vie
 
 Replace `db_list_roles()` with a paginated version and add the full CRUD set:
 
-| Function | Signature | Notes |
-|---|---|---|
-| `db_list_roles(page, page_size, search)` | `async def db_list_roles(page: int = 1, page_size: int = 20, search: str = "") -> dict` | `WHERE deleted_on IS NULL` + `ILIKE %search%` on `name`; returns `{items, total, page, page_size}` |
-| `db_get_role(role_id)` | `async def db_get_role(role_id: str) -> dict \| None` | `WHERE id=%s AND deleted_on IS NULL` |
-| `db_check_role_name(name)` | `async def db_check_role_name(name: str) -> bool` | `SELECT 1 FROM roles WHERE LOWER(name)=LOWER(%s) LIMIT 1` — checks ALL rows (including deleted) |
-| `db_create_role(data)` | `async def db_create_role(data: dict) -> dict` | `INSERT … RETURNING *`; raises `UniqueViolation` on duplicate |
-| `db_update_role(role_id, data)` | `async def db_update_role(role_id: str, data: dict) -> dict \| None` | Updates `name`, `updated_by`, `updated_on`; checks `name` not seeded |
-| `db_count_users_for_role(role_id)` | `async def db_count_users_for_role(role_id: str) -> int` | `SELECT COUNT(*) FROM users WHERE role_id=%s AND deleted_on IS NULL` |
-| `db_delete_role(role_id)` | `async def db_delete_role(role_id: str) -> dict \| None` | `UPDATE … SET deleted_by='system', deleted_on=NOW() WHERE id=%s AND deleted_on IS NULL RETURNING *` |
+| Function                                 | Signature                                                                               | Notes                                                                                               |
+| ---------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `db_list_roles(page, page_size, search)` | `async def db_list_roles(page: int = 1, page_size: int = 20, search: str = "") -> dict` | `WHERE deleted_on IS NULL` + `ILIKE %search%` on `name`; returns `{items, total, page, page_size}`  |
+| `db_get_role(role_id)`                   | `async def db_get_role(role_id: str) -> dict \| None`                                   | `WHERE id=%s AND deleted_on IS NULL`                                                                |
+| `db_check_role_name(name)`               | `async def db_check_role_name(name: str) -> bool`                                       | `SELECT 1 FROM roles WHERE LOWER(name)=LOWER(%s) LIMIT 1` — checks ALL rows (including deleted)     |
+| `db_create_role(data)`                   | `async def db_create_role(data: dict) -> dict`                                          | `INSERT … RETURNING *`; raises `UniqueViolation` on duplicate                                       |
+| `db_update_role(role_id, data)`          | `async def db_update_role(role_id: str, data: dict) -> dict \| None`                    | Updates `name`, `updated_by`, `updated_on`; checks `name` not seeded                                |
+| `db_count_users_for_role(role_id)`       | `async def db_count_users_for_role(role_id: str) -> int`                                | `SELECT COUNT(*) FROM users WHERE role_id=%s AND deleted_on IS NULL`                                |
+| `db_delete_role(role_id)`                | `async def db_delete_role(role_id: str) -> dict \| None`                                | `UPDATE … SET deleted_by='system', deleted_on=NOW() WHERE id=%s AND deleted_on IS NULL RETURNING *` |
 
 In-memory fallbacks for each function must mirror the DB behaviour (skip deleted entries, enforce seeded protection, return matching shape).
 
@@ -126,14 +126,14 @@ class RoleListResponse(BaseModel):
 
 Replace the existing single-endpoint file with full CRUD. **Route declaration order is critical** — `check-name` must appear before `/{role_id}`.
 
-| Method | Path | Handler | Returns |
-|---|---|---|---|
-| `GET` | `/roles` | `list_roles(page, page_size, search)` | `RoleListResponse` |
-| `POST` | `/roles` | `create_role(body: RoleCreate)` | `RoleResponse` 201 |
-| `GET` | `/roles/check-name` | `check_role_name(name: str)` | `{available: bool}` |
-| `GET` | `/roles/{role_id}` | `get_role(role_id)` | `RoleResponse` |
-| `PUT` | `/roles/{role_id}` | `update_role(role_id, body: RoleUpdate)` | `RoleResponse` |
-| `DELETE` | `/roles/{role_id}` | `delete_role(role_id)` | `204` |
+| Method   | Path                | Handler                                  | Returns             |
+| -------- | ------------------- | ---------------------------------------- | ------------------- |
+| `GET`    | `/roles`            | `list_roles(page, page_size, search)`    | `RoleListResponse`  |
+| `POST`   | `/roles`            | `create_role(body: RoleCreate)`          | `RoleResponse` 201  |
+| `GET`    | `/roles/check-name` | `check_role_name(name: str)`             | `{available: bool}` |
+| `GET`    | `/roles/{role_id}`  | `get_role(role_id)`                      | `RoleResponse`      |
+| `PUT`    | `/roles/{role_id}`  | `update_role(role_id, body: RoleUpdate)` | `RoleResponse`      |
+| `DELETE` | `/roles/{role_id}`  | `delete_role(role_id)`                   | `204`               |
 
 **Business rules encoded in route handlers (thin — delegate to DB functions):**
 
@@ -169,8 +169,12 @@ export interface RoleListResponse {
   page_size: number;
 }
 
-export interface RoleCreate { name: string; }
-export interface RoleUpdate { name: string; }
+export interface RoleCreate {
+  name: string;
+}
+export interface RoleUpdate {
+  name: string;
+}
 ```
 
 ---
@@ -230,7 +234,7 @@ Same 300 ms debounce pattern as Organizations/Users; resets `page` to 1 on chang
 #### Table columns
 
 | Role Name | Created By | Created On | Updated On | Actions |
-|---|---|---|---|---|
+| --------- | ---------- | ---------- | ---------- | ------- |
 
 Seeded roles show a lock icon or "Protected" badge in place of the delete action.
 
@@ -272,16 +276,16 @@ import Roles from "./pages/Roles";
 
 ## Files Modified / Created
 
-| Action | File | Change summary |
-|---|---|---|
-| Modify | `backend/app/services/database.py` | Audit columns DDL, seeded fallback update, 6 new DB functions, `_SEEDED_ROLE_NAMES` constant |
-| **Create** | `backend/app/models/roles.py` | `RoleCreate`, `RoleUpdate`, `RoleResponse`, `RoleListResponse` |
-| Modify | `backend/app/api/routes/roles.py` | Full CRUD (5 routes); business rule guards for seeded + user-count checks |
-| Modify | `frontend/src/types/api.ts` | Extended `Role`, new `RoleListResponse`, `RoleCreate`, `RoleUpdate` |
-| Modify | `frontend/src/services/api.ts` | Updated `listRoles` (paginated), 4 new CRUD functions |
-| Modify | `frontend/src/pages/Users.tsx` | Update `listRoles` call site to read `.items` |
-| **Create** | `frontend/src/pages/Roles.tsx` | Full CRUD page |
-| Modify | `frontend/src/App.tsx` | Roles route + nav link |
+| Action     | File                               | Change summary                                                                               |
+| ---------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| Modify     | `backend/app/services/database.py` | Audit columns DDL, seeded fallback update, 6 new DB functions, `_SEEDED_ROLE_NAMES` constant |
+| **Create** | `backend/app/models/roles.py`      | `RoleCreate`, `RoleUpdate`, `RoleResponse`, `RoleListResponse`                               |
+| Modify     | `backend/app/api/routes/roles.py`  | Full CRUD (5 routes); business rule guards for seeded + user-count checks                    |
+| Modify     | `frontend/src/types/api.ts`        | Extended `Role`, new `RoleListResponse`, `RoleCreate`, `RoleUpdate`                          |
+| Modify     | `frontend/src/services/api.ts`     | Updated `listRoles` (paginated), 4 new CRUD functions                                        |
+| Modify     | `frontend/src/pages/Users.tsx`     | Update `listRoles` call site to read `.items`                                                |
+| **Create** | `frontend/src/pages/Roles.tsx`     | Full CRUD page                                                                               |
+| Modify     | `frontend/src/App.tsx`             | Roles route + nav link                                                                       |
 
 ---
 

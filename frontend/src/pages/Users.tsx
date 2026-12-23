@@ -21,7 +21,13 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { buildOrgsFetcher } from "@/lib/session-utils";
 import { toast } from "@/hooks/use-toast";
-import type { User, UserCreate, UserUpdate, Organization, Role } from "@/types/api";
+import type {
+  User,
+  UserCreate,
+  UserUpdate,
+  Organization,
+  Role,
+} from "@/types/api";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -114,28 +120,46 @@ function UserPanel({
   onDelete,
 }: UserPanelProps) {
   const [form, setForm] = useState<FormState>(() =>
-    mode === "create" ? emptyForm() : selected ? userToForm(selected) : emptyForm()
+    mode === "create"
+      ? emptyForm()
+      : selected
+        ? userToForm(selected)
+        : emptyForm(),
   );
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof FormState, string>>
+  >({});
   const [emailChecking, setEmailChecking] = useState(false);
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
 
   useEffect(() => {
-    setForm(mode === "create" ? emptyForm() : selected ? userToForm(selected) : emptyForm());
+    setForm(
+      mode === "create"
+        ? emptyForm()
+        : selected
+          ? userToForm(selected)
+          : emptyForm(),
+    );
     setErrors({});
   }, [mode, selected]);
 
   useEffect(() => {
-    orgsFetcher().then((items) => {
-      setOrgs(items);
-      // Preselect when there is exactly one org and no org is chosen yet
-      if (items.length === 1 && items[0]) {
-        setForm((prev) => prev.org_id ? prev : { ...prev, org_id: items[0]!.org_id });
-      }
-    }).catch(() => {});
+    orgsFetcher()
+      .then((items) => {
+        setOrgs(items);
+        // Preselect when there is exactly one org and no org is chosen yet
+        if (items.length === 1 && items[0]) {
+          setForm((prev) =>
+            prev.org_id ? prev : { ...prev, org_id: items[0]!.org_id },
+          );
+        }
+      })
+      .catch(() => {});
     listRoles({ page_size: 100 })
-      .then((res) => setRoles(res.items.filter((r) => r.name !== "Super Admin")))
+      .then((res) =>
+        setRoles(res.items.filter((r) => r.name !== "Super Admin")),
+      )
       .catch(() => {});
   }, [orgsFetcher]);
 
@@ -160,12 +184,16 @@ function UserPanel({
   }
 
   async function handleEmailBlur() {
-    if (mode !== "create" || !form.email.trim() || !isValidEmail(form.email)) return;
+    if (mode !== "create" || !form.email.trim() || !isValidEmail(form.email))
+      return;
     setEmailChecking(true);
     try {
       const { available } = await checkEmail(form.email);
       if (!available) {
-        setErrors((prev) => ({ ...prev, email: "This email is already taken" }));
+        setErrors((prev) => ({
+          ...prev,
+          email: "This email is already taken",
+        }));
       } else {
         setErrors((prev) => {
           const next = { ...prev };
@@ -189,7 +217,8 @@ function UserPanel({
     if (!form.name.trim()) next.name = "Required";
     if (mode === "create") {
       if (!form.email.trim()) next.email = "Required";
-      else if (!isValidEmail(form.email)) next.email = "Enter a valid email address";
+      else if (!isValidEmail(form.email))
+        next.email = "Enter a valid email address";
       if (!isSelectedSuperAdmin && !form.org_id) next.org_id = "Required";
     }
     if (!form.role_id) next.role_id = "Required";
@@ -219,16 +248,30 @@ function UserPanel({
         ]
       : mode === "edit"
         ? [
-            { label: saving ? "Updating…" : "Update", onClick: handleSubmit, disabled: saving, flex1: true },
+            {
+              label: saving ? "Updating…" : "Update",
+              onClick: handleSubmit,
+              disabled: saving,
+              flex1: true,
+            },
             { label: "Cancel", onClick: onCancelEdit, variant: "secondary" },
           ]
         : [
-            { label: saving ? "Saving…" : "Save", onClick: handleSubmit, disabled: saving, flex1: true },
+            {
+              label: saving ? "Saving…" : "Save",
+              onClick: handleSubmit,
+              disabled: saving,
+              flex1: true,
+            },
             { label: "Cancel", onClick: onClose, variant: "secondary" },
           ];
 
   return (
-    <SlidePanel title={title} onClose={onClose} footer={<PanelActionBar buttons={buttons} />}>
+    <SlidePanel
+      title={title}
+      onClose={onClose}
+      footer={<PanelActionBar buttons={buttons} />}
+    >
       <FieldGroup label="Name" error={errors.name}>
         {isReadOnly ? (
           <p className="text-sm text-fg py-1">{selected?.name}</p>
@@ -243,7 +286,9 @@ function UserPanel({
 
       <FieldGroup label="Email" error={errors.email}>
         {isReadOnly || mode === "edit" ? (
-          <p className="text-sm text-fg py-1">{selected?.email ?? form.email}</p>
+          <p className="text-sm text-fg py-1">
+            {selected?.email ?? form.email}
+          </p>
         ) : (
           <div className="relative">
             <Input
@@ -251,7 +296,11 @@ function UserPanel({
               value={form.email}
               onChange={(e) => {
                 setForm({ ...form, email: e.target.value });
-                setErrors((prev) => { const n = { ...prev }; delete n.email; return n; });
+                setErrors((prev) => {
+                  const n = { ...prev };
+                  delete n.email;
+                  return n;
+                });
               }}
               onBlur={handleEmailBlur}
               placeholder="jane@example.com"
@@ -296,12 +345,18 @@ function UserPanel({
               value={form.org_id}
               onChange={(e) => {
                 setForm({ ...form, org_id: e.target.value });
-                setErrors((prev) => { const n = { ...prev }; delete n.org_id; return n; });
+                setErrors((prev) => {
+                  const n = { ...prev };
+                  delete n.org_id;
+                  return n;
+                });
               }}
               className="flex h-9 w-full rounded-md border border-border-strong bg-surface px-3 py-1 text-sm text-fg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ring-strong"
             >
               <option value="">
-                {orgs.length === 0 ? "No organizations available" : "Select organization…"}
+                {orgs.length === 0
+                  ? "No organizations available"
+                  : "Select organization…"}
               </option>
               {orgs.map((org) => (
                 <option key={org.org_id} value={org.org_id}>
@@ -315,7 +370,9 @@ function UserPanel({
 
       <FieldGroup label="Phone Number">
         {isReadOnly ? (
-          <p className="text-sm text-fg py-1">{selected?.phone_number || "—"}</p>
+          <p className="text-sm text-fg py-1">
+            {selected?.phone_number || "—"}
+          </p>
         ) : (
           <Input
             value={form.phone_number}
@@ -329,12 +386,16 @@ function UserPanel({
       {mode === "view" && selected && (
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border text-sm text-fg-muted">
           <div>
-            <p className="font-medium text-xs uppercase tracking-wide mb-1">Created</p>
+            <p className="font-medium text-xs uppercase tracking-wide mb-1">
+              Created
+            </p>
             <p>{formatDate(selected.created_on)}</p>
             <p className="text-xs truncate">{selected.created_by}</p>
           </div>
           <div>
-            <p className="font-medium text-xs uppercase tracking-wide mb-1">Updated</p>
+            <p className="font-medium text-xs uppercase tracking-wide mb-1">
+              Updated
+            </p>
             <p>{formatDate(selected.updated_on)}</p>
             <p className="text-xs truncate">{selected.updated_by}</p>
           </div>
@@ -358,11 +419,19 @@ export default function Users() {
 
   const orgsFetcher = buildOrgsFetcher(claims);
 
-  const { items: users, total, page, setPage, search, setSearch, loading, refresh } =
-    useEntityList<User>({
-      fetcher: (params) => listUsers(params),
-      pageSize: PAGE_SIZE,
-    });
+  const {
+    items: users,
+    total,
+    page,
+    setPage,
+    search,
+    setSearch,
+    loading,
+    refresh,
+  } = useEntityList<User>({
+    fetcher: (params) => listUsers(params),
+    pageSize: PAGE_SIZE,
+  });
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -385,7 +454,7 @@ export default function Users() {
 
   async function handleSave(
     form: FormState,
-    reportError: (field: keyof FormState, msg: string) => void
+    reportError: (field: keyof FormState, msg: string) => void,
   ) {
     setSaving(true);
     try {
@@ -450,13 +519,17 @@ export default function Users() {
     {
       key: "role_name",
       label: "Role",
-      render: (u) => <span className="text-fg-muted">{u.role_name ?? "—"}</span>,
+      render: (u) => (
+        <span className="text-fg-muted">{u.role_name ?? "—"}</span>
+      ),
     },
     {
       key: "created_on",
       label: "Created",
       render: (u) => (
-        <span className="text-fg-muted whitespace-nowrap">{formatDate(u.created_on)}</span>
+        <span className="text-fg-muted whitespace-nowrap">
+          {formatDate(u.created_on)}
+        </span>
       ),
     },
   ];
@@ -485,7 +558,8 @@ export default function Users() {
         onRowClick={openView}
         emptyMessage={
           <>
-            No users found. Click <strong>Add User</strong> to create the first one.
+            No users found. Click <strong>Add User</strong> to create the first
+            one.
           </>
         }
         page={page}
@@ -516,8 +590,8 @@ export default function Users() {
           title="Delete user?"
           description={
             <>
-              <strong>{deleteTarget.name}</strong> ({deleteTarget.email}) will be removed from the
-              system. This action cannot be undone.
+              <strong>{deleteTarget.name}</strong> ({deleteTarget.email}) will
+              be removed from the system. This action cannot be undone.
             </>
           }
           onConfirm={handleDelete}

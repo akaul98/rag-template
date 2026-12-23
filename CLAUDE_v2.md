@@ -43,13 +43,13 @@ npm run typecheck  # tsc --noEmit only
 
 All frontend HTTP goes through `frontend/src/services/api.ts` (axios client with `baseURL: "/api"`). Components never call axios directly. Backend routes live in `backend/app/api/routes/` and are registered in `backend/app/main.py`, each under the `/api` prefix.
 
-| Method | Path (with prefix) | Purpose                                                                 |
-|--------|--------------------|-------------------------------------------------------------------------|
-| POST   | `/api/upload`      | Multipart upload. Returns `{ doc_id, metadata }`.                        |
-| POST   | `/api/analyze`     | Body `{ doc_id }`. Returns Phase 1 recommendation.                      |
-| GET    | `/api/providers`   | Returns the catalog: stages × providers with display metadata.          |
-| POST   | `/api/generate`    | Body `{ selections: { stage: provider_id } }`. Returns rendered code.   |
-| GET    | `/api/health`      | Liveness check.                                                         |
+| Method | Path (with prefix) | Purpose                                                               |
+| ------ | ------------------ | --------------------------------------------------------------------- |
+| POST   | `/api/upload`      | Multipart upload. Returns `{ doc_id, metadata }`.                     |
+| POST   | `/api/analyze`     | Body `{ doc_id }`. Returns Phase 1 recommendation.                    |
+| GET    | `/api/providers`   | Returns the catalog: stages × providers with display metadata.        |
+| POST   | `/api/generate`    | Body `{ selections: { stage: provider_id } }`. Returns rendered code. |
+| GET    | `/api/health`      | Liveness check.                                                       |
 
 **Layering convention (enforced):** routes in `api/routes/` are thin — no business logic. Logic lives in `services/`. All request/response I/O uses Pydantic v2 models from `backend/app/models/`.
 
@@ -70,7 +70,14 @@ Add new rules at the top of `strategy_agent.RULES`, before the LLM fallthrough.
 After the recommendation is shown, the user can adjust `chunk_size`, `overlap`, and `embedding_model` (providers are locked to Azure and shown read-only). On "Generate Code" the frontend posts hard-coded Azure selections to `/api/generate`:
 
 ```json
-{ "selections": { "storage": "azure_blob", "document_extraction": "azure_di", "embedding": "azure_openai", "vector_search": "azure_ai_search" } }
+{
+  "selections": {
+    "storage": "azure_blob",
+    "document_extraction": "azure_di",
+    "embedding": "azure_openai",
+    "vector_search": "azure_ai_search"
+  }
+}
 ```
 
 > **Heads-up — current limitation:** the `params` field (`chunk_size`/`overlap`/`embedding_model`) described historically is **not currently threaded through codegen.** `code_generator.render_pipeline()` takes only `selections` and renders each template with `provider=...`; `api.ts#generateCode` sends only `{ selections }`. Templates are not yet parameterized by the tweak fields. If you need the user's tweaks to affect generated code, you must wire `params` through `GenerateRequest` → `render_pipeline` → the Jinja2 templates.
@@ -85,6 +92,7 @@ Each provider lives in **two files that must stay in sync**:
 Stages: `storage`, `document_extraction`, `embedding`, `vector_search`. Each stage's `__init__.py` exposes a `CATALOG` dict (`provider_id → metadata`); `providers/__init__.py` aggregates them into `STAGES` and exposes `full_catalog()` / `get_provider()`. `code_generator.render_pipeline()` walks a fixed `STAGE_ORDER`, loads `<stage>/<provider_id>.py.j2`, and concatenates the rendered blocks, collecting `requires_env` across providers.
 
 **To add a provider:**
+
 1. Add the adapter file under the right stage (keep it dependency-free — no real SDK imports at module load, so `/providers` stays fast).
 2. Add the matching `.py.j2` template (filename must equal the provider id, e.g. `faiss_local.py.j2`).
 3. Register the id in `providers/<stage>/__init__.py` `CATALOG`.

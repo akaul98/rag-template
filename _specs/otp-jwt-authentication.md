@@ -36,13 +36,13 @@ Add a full authentication layer to the RAG Builder application using a two-step 
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | Registered user | Enter email + org code and receive an OTP on my phone | I can securely identify myself without a password | P0 |
-| 2 | Registered user | Enter the 6-digit OTP and be redirected to the app | I can access the application after verifying my identity | P0 |
-| 3 | Registered user | See a clear error if my email or org code is wrong | I understand why the login attempt failed | P0 |
-| 4 | Registered user | See a clear error if my OTP is expired or incorrect | I know to request a new one | P0 |
-| 5 | System | Store OTPs with an expiry enforced at verification time | Replayed or stale codes are rejected | P0 |
+| #   | Persona         | Want                                                    | So That                                                  | Priority |
+| --- | --------------- | ------------------------------------------------------- | -------------------------------------------------------- | -------- |
+| 1   | Registered user | Enter email + org code and receive an OTP on my phone   | I can securely identify myself without a password        | P0       |
+| 2   | Registered user | Enter the 6-digit OTP and be redirected to the app      | I can access the application after verifying my identity | P0       |
+| 3   | Registered user | See a clear error if my email or org code is wrong      | I understand why the login attempt failed                | P0       |
+| 4   | Registered user | See a clear error if my OTP is expired or incorrect     | I know to request a new one                              | P0       |
+| 5   | System          | Store OTPs with an expiry enforced at verification time | Replayed or stale codes are rejected                     | P0       |
 
 ---
 
@@ -65,16 +65,16 @@ Add a full authentication layer to the RAG Builder application using a two-step 
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| Email exists but org code does not match | Generic error: "Email or organisation code is incorrect" (no enumeration) |
-| User account is soft-deleted | Treated as not found — same generic error |
-| OTP has expired (> 10 min) | Error: "This code has expired. Please request a new one." |
-| OTP is incorrect | Error: "Incorrect code. Please try again." |
-| User requests resend while a valid OTP exists | Previous OTP is invalidated; a new one is generated and sent |
-| SMS delivery fails | Backend returns 502; UI shows "Could not send OTP — please try again" |
-| JWT is missing or invalid on a protected route | Backend returns 401; frontend redirects to `/login` |
-| JWT has expired | Same 401 handling as missing token |
+| Scenario                                       | Expected Behaviour                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| Email exists but org code does not match       | Generic error: "Email or organisation code is incorrect" (no enumeration) |
+| User account is soft-deleted                   | Treated as not found — same generic error                                 |
+| OTP has expired (> 10 min)                     | Error: "This code has expired. Please request a new one."                 |
+| OTP is incorrect                               | Error: "Incorrect code. Please try again."                                |
+| User requests resend while a valid OTP exists  | Previous OTP is invalidated; a new one is generated and sent              |
+| SMS delivery fails                             | Backend returns 502; UI shows "Could not send OTP — please try again"     |
+| JWT is missing or invalid on a protected route | Backend returns 401; frontend redirects to `/login`                       |
+| JWT has expired                                | Same 401 handling as missing token                                        |
 
 ---
 
@@ -110,12 +110,12 @@ Add a full authentication layer to the RAG Builder application using a two-step 
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Which SMS gateway should be used (Twilio, Azure Communication Services, other)? | Adarsh Kaul | — | Keep azure communication Service commented|
-| 2 | Should the JWT expiry be 60 minutes or session-length? | Adarsh Kaul | — | 60|
-| 3 | Should we invalidate the OTP after first successful use, or rely solely on expiry? | Adarsh Kaul | — | Recommended: invalidate on first use |
-| 4 | Is `/login` a separate page route or a modal overlay? | Adarsh Kaul | — | Seprate page|
+| #   | Question                                                                           | Owner       | Due | Resolution                                 |
+| --- | ---------------------------------------------------------------------------------- | ----------- | --- | ------------------------------------------ |
+| 1   | Which SMS gateway should be used (Twilio, Azure Communication Services, other)?    | Adarsh Kaul | —   | Keep azure communication Service commented |
+| 2   | Should the JWT expiry be 60 minutes or session-length?                             | Adarsh Kaul | —   | 60                                         |
+| 3   | Should we invalidate the OTP after first successful use, or rely solely on expiry? | Adarsh Kaul | —   | Recommended: invalidate on first use       |
+| 4   | Is `/login` a separate page route or a modal overlay?                              | Adarsh Kaul | —   | Seprate page                               |
 
 ---
 

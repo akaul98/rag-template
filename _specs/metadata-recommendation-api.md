@@ -45,12 +45,12 @@ always returns a usable result. It is designed to be invoked directly after uplo
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | Pipeline builder | Get an LLM-driven recommendation for embedding model, LLM model, and chunking strategy from my uploaded document | I can configure a sound RAG pipeline without manual guesswork | P0 |
-| 2 | Pipeline builder | The recommendation to still work when the LLM service is down | I am never blocked by an external outage | P1 |
-| 3 | Pipeline builder | A clear "please upload again" response when my document/metadata is invalid | I understand how to recover instead of getting a cryptic error | P1 |
-| 4 | Backend developer | A clean, standalone endpoint decoupled from `/upload` | I can reuse or call it again later without re-uploading | P1 |
+| #   | Persona           | Want                                                                                                             | So That                                                        | Priority |
+| --- | ----------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------- |
+| 1   | Pipeline builder  | Get an LLM-driven recommendation for embedding model, LLM model, and chunking strategy from my uploaded document | I can configure a sound RAG pipeline without manual guesswork  | P0       |
+| 2   | Pipeline builder  | The recommendation to still work when the LLM service is down                                                    | I am never blocked by an external outage                       | P1       |
+| 3   | Pipeline builder  | A clear "please upload again" response when my document/metadata is invalid                                      | I understand how to recover instead of getting a cryptic error | P1       |
+| 4   | Backend developer | A clean, standalone endpoint decoupled from `/upload`                                                            | I can reuse or call it again later without re-uploading        | P1       |
 
 ---
 
@@ -72,14 +72,14 @@ always returns a usable result. It is designed to be invoked directly after uplo
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| Unknown / expired `doc_id` | 422 with message to upload the document again |
-| Metadata present but incomplete (e.g. missing fields needed to decide) | 422 with message to upload again |
-| Azure OpenAI not configured | Fall back to rules engine; return 200 with `source: "rules"` |
-| Azure OpenAI errors or is rate-limited | Fall back to rules engine; return 200 with `source: "rules"` |
-| LLM returns malformed / non-JSON output | Parse-guard, then fall back to rules engine |
-| LLM returns an option ID outside the allowed vocabulary | Reject the invalid pick; correct to nearest valid option or fall back to rules |
+| Scenario                                                               | Expected Behaviour                                                             |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Unknown / expired `doc_id`                                             | 422 with message to upload the document again                                  |
+| Metadata present but incomplete (e.g. missing fields needed to decide) | 422 with message to upload again                                               |
+| Azure OpenAI not configured                                            | Fall back to rules engine; return 200 with `source: "rules"`                   |
+| Azure OpenAI errors or is rate-limited                                 | Fall back to rules engine; return 200 with `source: "rules"`                   |
+| LLM returns malformed / non-JSON output                                | Parse-guard, then fall back to rules engine                                    |
+| LLM returns an option ID outside the allowed vocabulary                | Reject the invalid pick; correct to nearest valid option or fall back to rules |
 
 ---
 
@@ -111,11 +111,11 @@ always returns a usable result. It is designed to be invoked directly after uplo
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Which Azure OpenAI `api-version` and deployment-name convention to standardize on? | Adarsh | impl | Pick a current GA api-version; deployment name via env | correct 
-| 2 | Should `confidence` come from the model or be derived server-side? | Adarsh | impl | Prefer model-reported, clamp to [0,1]; default if absent |from the model
-| 3 | Exact definition of "incomplete metadata" that triggers 422 (which fields are mandatory)? | Adarsh | impl | Define minimal required set during implementation | all of them are must have
+| #   | Question                                                                                  | Owner  | Due  | Resolution                                               |
+| --- | ----------------------------------------------------------------------------------------- | ------ | ---- | -------------------------------------------------------- |
+| 1   | Which Azure OpenAI `api-version` and deployment-name convention to standardize on?        | Adarsh | impl | Pick a current GA api-version; deployment name via env   | correct                   |
+| 2   | Should `confidence` come from the model or be derived server-side?                        | Adarsh | impl | Prefer model-reported, clamp to [0,1]; default if absent | from the model            |
+| 3   | Exact definition of "incomplete metadata" that triggers 422 (which fields are mandatory)? | Adarsh | impl | Define minimal required set during implementation        | all of them are must have |
 
 ---
 

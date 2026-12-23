@@ -10,7 +10,13 @@ import CodeViewer from "@/components/CodeViewer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { recommendPipeline, generateCode, generateNotebook, submitFeedback, getFeedback } from "@/services/api";
+import {
+  recommendPipeline,
+  generateCode,
+  generateNotebook,
+  submitFeedback,
+  getFeedback,
+} from "@/services/api";
 import { StarRating } from "@/components/ui/StarRating";
 import { toast } from "@/hooks/use-toast";
 import type {
@@ -74,7 +80,7 @@ function inferDocumentSize(pageCount?: number, sizeBytes?: number): string {
 function applyRecommendationBadge(
   options: OptionItem[],
   recommendedId: string | undefined,
-  autoDescription?: string
+  autoDescription?: string,
 ): OptionItem[] {
   if (!recommendedId) return options;
 
@@ -122,7 +128,9 @@ export default function Step1() {
     const id = recommendation?.recommendation_id;
     if (!id) return;
     getFeedback(id, 1)
-      .then((r) => { if (r !== null) setPhase1Rating(r); })
+      .then((r) => {
+        if (r !== null) setPhase1Rating(r);
+      })
       .catch(() => {});
   }, [recommendation?.recommendation_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -157,9 +165,9 @@ export default function Step1() {
         recommendation?.embedding_model,
         recommendation
           ? `Agent picks: ${recommendation.embedding_model}`
-          : undefined
+          : undefined,
       ),
-    [recommendation]
+    [recommendation],
   );
 
   const llmOptions = useMemo(
@@ -167,9 +175,9 @@ export default function Step1() {
       applyRecommendationBadge(
         LLM_MODEL_OPTIONS,
         recommendation?.llm_model,
-        recommendation ? `Agent picks: ${recommendation.llm_model}` : undefined
+        recommendation ? `Agent picks: ${recommendation.llm_model}` : undefined,
       ),
-    [recommendation]
+    [recommendation],
   );
 
   const chunkingOptions = useMemo(
@@ -179,9 +187,9 @@ export default function Step1() {
         recommendation?.chunking_strategy,
         recommendation
           ? `Agent picks: ${recommendation.chunking_strategy}`
-          : undefined
+          : undefined,
       ),
-    [recommendation]
+    [recommendation],
   );
 
   async function handleUploaded(result: UploadResult) {
@@ -195,7 +203,7 @@ export default function Step1() {
     // Auto-infer document size and type from metadata
     const inferredSize = inferDocumentSize(
       result.metadata.page_count,
-      result.metadata.size_bytes
+      result.metadata.size_bytes,
     );
     const inferredDocType = result.metadata.doc_type ?? "";
     setConfig((prev) => ({
@@ -208,7 +216,10 @@ export default function Step1() {
       // Feed the doc_id and inferred doc type into /recommend. The backend
       // uses Azure OpenAI when configured and falls back to the local rules
       // engine otherwise (rec.source reflects which path produced the result).
-      const rec = await recommendPipeline(result.doc_id, inferredDocType || undefined);
+      const rec = await recommendPipeline(
+        result.doc_id,
+        inferredDocType || undefined,
+      );
       setRecommendation(rec);
 
       // Apply the recommended picks + parameters to the configurator so the
@@ -240,7 +251,7 @@ export default function Step1() {
 
   function updateConfig<K extends keyof ConfigState>(
     key: K,
-    value: ConfigState[K]
+    value: ConfigState[K],
   ) {
     setConfig((prev) => ({ ...prev, [key]: value }));
   }
@@ -262,10 +273,11 @@ export default function Step1() {
           config.embeddingModel === "auto"
             ? "text-embedding-3-large"
             : config.embeddingModel,
-        llm_model:
-          config.llmModel === "auto" ? "gpt-4o" : config.llmModel,
+        llm_model: config.llmModel === "auto" ? "gpt-4o" : config.llmModel,
         chunking_strategy:
-          config.chunkingStrategy === "auto" ? "fixed" : config.chunkingStrategy,
+          config.chunkingStrategy === "auto"
+            ? "fixed"
+            : config.chunkingStrategy,
         top_k: config.parameters.top_k ?? 5,
       };
       // Step 1 uses Azure-locked selections
@@ -276,7 +288,7 @@ export default function Step1() {
           embedding: "azure_openai",
           vector_search: "azure_ai_search",
         },
-        params
+        params,
       );
       setGenerated(result);
       setActiveTab("code");
@@ -303,10 +315,11 @@ export default function Step1() {
           config.embeddingModel === "auto"
             ? "text-embedding-3-large"
             : config.embeddingModel,
-        llm_model:
-          config.llmModel === "auto" ? "gpt-4o" : config.llmModel,
+        llm_model: config.llmModel === "auto" ? "gpt-4o" : config.llmModel,
         chunking_strategy:
-          config.chunkingStrategy === "auto" ? "fixed" : config.chunkingStrategy,
+          config.chunkingStrategy === "auto"
+            ? "fixed"
+            : config.chunkingStrategy,
         top_k: config.parameters.top_k ?? 5,
       };
       await generateNotebook(
@@ -316,7 +329,7 @@ export default function Step1() {
           embedding: "azure_openai",
           vector_search: "azure_ai_search",
         },
-        params
+        params,
       );
     } catch (err) {
       const message =
@@ -350,7 +363,7 @@ export default function Step1() {
       const rec = await recommendPipeline(
         upload.doc_id,
         config.documentType || undefined,
-        true
+        true,
       );
       setRecommendation(rec);
       setConfig((prev) => ({
@@ -369,7 +382,8 @@ export default function Step1() {
       toast({
         variant: "destructive",
         title: "Regeneration failed",
-        description: err instanceof Error ? err.message : "Recommendation failed",
+        description:
+          err instanceof Error ? err.message : "Recommendation failed",
       });
     } finally {
       setAnalyzing(false);
@@ -408,7 +422,10 @@ export default function Step1() {
       toast({ title: "Thanks for your feedback!" });
     } catch {
       setPhase1Rating(prev);
-      toast({ variant: "destructive", title: "Could not save rating — please try again." });
+      toast({
+        variant: "destructive",
+        title: "Could not save rating — please try again.",
+      });
     } finally {
       setSubmittingRating(false);
     }
@@ -543,9 +560,7 @@ export default function Step1() {
                     Extraction: Azure Document Intelligence
                   </Badge>
                   <Badge variant="muted">Embedding: Azure OpenAI</Badge>
-                  <Badge variant="muted">
-                    Vector Search: Azure AI Search
-                  </Badge>
+                  <Badge variant="muted">Vector Search: Azure AI Search</Badge>
                 </div>
               </div>
 
@@ -629,8 +644,8 @@ export default function Step1() {
                   {recommendation.source === "llm"
                     ? "LLM (Azure OpenAI)"
                     : recommendation.source === "past_recommendations"
-                    ? "Past Recommendations"
-                    : "Rules engine (fallback)"}{" "}
+                      ? "Past Recommendations"
+                      : "Rules engine (fallback)"}{" "}
                   ({Math.round(recommendation.confidence * 100)}% confidence)
                 </dd>
               </dl>

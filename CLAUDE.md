@@ -47,33 +47,33 @@ npm run typecheck  # tsc --noEmit only
 
 All frontend HTTP goes through `frontend/src/services/api.ts` (axios client with `baseURL: "/api"`). Components never call axios directly. Backend routes live in `backend/app/api/routes/` and are registered in `backend/app/main.py`, each under the `/api` prefix.
 
-| Method | Path (with prefix)                        | Purpose                                                                    |
-|--------|-------------------------------------------|----------------------------------------------------------------------------|
-| POST   | `/api/upload`                             | Multipart upload. Returns `{ doc_id, metadata }`.                          |
-| POST   | `/api/recommend`                          | Body `{ doc_id }`. Returns Phase 1 pipeline recommendation.               |
-| POST   | `/api/recommend-providers`                | Body `{ doc_id }`. Returns Phase 2 provider recommendation + persists it. |
-| GET    | `/api/providers`                          | Returns the catalog: stages × providers with display metadata.             |
-| POST   | `/api/generate`                           | Body `{ selections, params? }`. Returns rendered Python code.              |
-| POST   | `/api/generate-notebook`                  | Body `{ selections, params? }`. Returns downloadable `.ipynb` notebook.    |
-| GET    | `/api/history`                            | Returns all past uploads + recommendations joined from PostgreSQL.         |
-| POST   | `/api/feedback`                           | Body `{ recommendation_id, outcome, ... }`. Stores user feedback.         |
-| GET    | `/api/feedback/{recommendation_id}`       | `?phase=1\|2` → `{ rating: int \| null }`. Reads existing feedback.       |
-| GET    | `/api/health`                             | Liveness check.                                                            |
-| GET    | `/api/organizations`                      | Paginated list. Query: `page`, `page_size`, `search`, `plan`.             |
-| POST   | `/api/organizations`                      | Create org. Returns 409 on duplicate `org_code`.                          |
-| GET    | `/api/organizations/check-org-code`       | `?org_code=X` → `{ available: bool }`. Must be declared before `/{id}`.  |
-| GET    | `/api/organizations/{id}`                 | Single org by UUID.                                                        |
-| PUT    | `/api/organizations/{id}`                 | Update mutable fields (`name`, `website`, `phone_number`, `contact_person`, `plan_selected`). |
-| DELETE | `/api/organizations/{id}`                 | Hard delete. Returns 204.                                                  |
-| GET    | `/api/users`                              | Paginated list of non-deleted users. Query: `page`, `page_size`, `search`. |
-| POST   | `/api/users`                              | Create user. Returns 409 on duplicate email.                              |
-| GET    | `/api/users/check-email`                  | `?email=X` → `{ available: bool }`. Must be declared before `/{user_id}`. |
-| GET    | `/api/users/{user_id}`                    | Single non-deleted user by UUID.                                           |
-| PUT    | `/api/users/{user_id}`                    | Update `name`, `phone_number`, `role_id` only. Email and org are immutable after creation. |
-| DELETE | `/api/users/{user_id}`                    | Soft delete (sets `deleted_by`/`deleted_on`). Returns 204.               |
-| GET    | `/api/roles`                              | All roles as `[{ id, name }]`. No pagination. Reference list only.        |
+| Method | Path (with prefix)                  | Purpose                                                                                       |
+| ------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| POST   | `/api/upload`                       | Multipart upload. Returns `{ doc_id, metadata }`.                                             |
+| POST   | `/api/recommend`                    | Body `{ doc_id }`. Returns Phase 1 pipeline recommendation.                                   |
+| POST   | `/api/recommend-providers`          | Body `{ doc_id }`. Returns Phase 2 provider recommendation + persists it.                     |
+| GET    | `/api/providers`                    | Returns the catalog: stages × providers with display metadata.                                |
+| POST   | `/api/generate`                     | Body `{ selections, params? }`. Returns rendered Python code.                                 |
+| POST   | `/api/generate-notebook`            | Body `{ selections, params? }`. Returns downloadable `.ipynb` notebook.                       |
+| GET    | `/api/history`                      | Returns all past uploads + recommendations joined from PostgreSQL.                            |
+| POST   | `/api/feedback`                     | Body `{ recommendation_id, outcome, ... }`. Stores user feedback.                             |
+| GET    | `/api/feedback/{recommendation_id}` | `?phase=1\|2` → `{ rating: int \| null }`. Reads existing feedback.                           |
+| GET    | `/api/health`                       | Liveness check.                                                                               |
+| GET    | `/api/organizations`                | Paginated list. Query: `page`, `page_size`, `search`, `plan`.                                 |
+| POST   | `/api/organizations`                | Create org. Returns 409 on duplicate `org_code`.                                              |
+| GET    | `/api/organizations/check-org-code` | `?org_code=X` → `{ available: bool }`. Must be declared before `/{id}`.                       |
+| GET    | `/api/organizations/{id}`           | Single org by UUID.                                                                           |
+| PUT    | `/api/organizations/{id}`           | Update mutable fields (`name`, `website`, `phone_number`, `contact_person`, `plan_selected`). |
+| DELETE | `/api/organizations/{id}`           | Hard delete. Returns 204.                                                                     |
+| GET    | `/api/users`                        | Paginated list of non-deleted users. Query: `page`, `page_size`, `search`.                    |
+| POST   | `/api/users`                        | Create user. Returns 409 on duplicate email.                                                  |
+| GET    | `/api/users/check-email`            | `?email=X` → `{ available: bool }`. Must be declared before `/{user_id}`.                     |
+| GET    | `/api/users/{user_id}`              | Single non-deleted user by UUID.                                                              |
+| PUT    | `/api/users/{user_id}`              | Update `name`, `phone_number`, `role_id` only. Email and org are immutable after creation.    |
+| DELETE | `/api/users/{user_id}`              | Soft delete (sets `deleted_by`/`deleted_on`). Returns 204.                                    |
+| GET    | `/api/roles`                        | All roles as `[{ id, name }]`. No pagination. Reference list only.                            |
 
-**Route ordering constraint:** `check-org-code` and `check-email` routes must be registered *before* their `/{id}` counterparts in the router file, because FastAPI matches in declaration order. This is already correct in the source but must be preserved when editing routes.
+**Route ordering constraint:** `check-org-code` and `check-email` routes must be registered _before_ their `/{id}` counterparts in the router file, because FastAPI matches in declaration order. This is already correct in the source but must be preserved when editing routes.
 
 **Layering convention (enforced):** routes in `api/routes/` are thin — no business logic. Logic lives in `services/`. All request/response I/O uses Pydantic v2 models from `backend/app/models/`.
 
@@ -102,7 +102,7 @@ All frontend HTTP goes through `frontend/src/services/api.ts` (axios client with
 
 **`_run()` auto-reconnect:** wraps every DB call; on `psycopg2.InterfaceError` / `OperationalError` it reconnects once and retries. This handles Neon/PgBouncer idle-timeout drops transparently.
 
-**`_ensure_schema()` is the only migration mechanism** — no migration tool. It runs idempotent `CREATE TABLE IF NOT EXISTS` + `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` on every startup. Column-rename migrations (e.g. `org_id → id` on organizations, `role TEXT → role_id UUID` on users, `org_code TEXT → org_id UUID` on users) are guarded by `information_schema` checks. New columns whose indexes reference them must be added *after* the `ALTER TABLE ... ADD COLUMN` step — not inside the `CREATE TABLE` DDL string — because `CREATE TABLE IF NOT EXISTS` is a no-op on an existing table, and a subsequent `CREATE INDEX` in the same string will fail if the column doesn't exist yet.
+**`_ensure_schema()` is the only migration mechanism** — no migration tool. It runs idempotent `CREATE TABLE IF NOT EXISTS` + `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` on every startup. Column-rename migrations (e.g. `org_id → id` on organizations, `role TEXT → role_id UUID` on users, `org_code TEXT → org_id UUID` on users) are guarded by `information_schema` checks. New columns whose indexes reference them must be added _after_ the `ALTER TABLE ... ADD COLUMN` step — not inside the `CREATE TABLE` DDL string — because `CREATE TABLE IF NOT EXISTS` is a no-op on an existing table, and a subsequent `CREATE INDEX` in the same string will fail if the column doesn't exist yet.
 
 **User join pattern:** all user queries use a three-way `LEFT JOIN` (users → organizations → roles) via `_USER_SELECT` to denormalize `org_name` and `role_name` into every response.
 
@@ -118,6 +118,7 @@ Upload hits `document_analyzer.py`, which orchestrates two extraction paths:
 After extraction, `content_stats.py` derives computed fields: `avg_words_per_page`, `text_density` (high/medium/low), `table_ratio`, `doc_type`, `content_type`, `avg_sentence_length`.
 
 Recommendation goes through `pipeline_recommender.py`:
+
 1. **LLM pass** — calls Azure OpenAI (GPT-4o-mini), parses JSON response, validates against known vocabularies.
 2. **Rules fallback** — deterministic logic in `strategy_agent.py` (`_tiny`, `_scanned`, `_large`, `_medium` functions, each returning a `RuleHit`). `strategy_agent.py` is the rules engine only; `pipeline_recommender.py` orchestrates LLM-first.
 
@@ -127,8 +128,20 @@ After recommendation, the user can adjust `chunk_size`, `overlap`, `embedding_mo
 
 ```json
 {
-  "selections": { "storage": "azure_blob", "document_extraction": "azure_di", "embedding": "azure_openai", "vector_search": "azure_ai_search" },
-  "params": { "chunk_size": 512, "overlap": 64, "embedding_model": "...", "llm_model": "...", "chunking_strategy": "...", "top_k": 5 }
+  "selections": {
+    "storage": "azure_blob",
+    "document_extraction": "azure_di",
+    "embedding": "azure_openai",
+    "vector_search": "azure_ai_search"
+  },
+  "params": {
+    "chunk_size": 512,
+    "overlap": 64,
+    "embedding_model": "...",
+    "llm_model": "...",
+    "chunking_strategy": "...",
+    "top_k": 5
+  }
 }
 ```
 
@@ -144,6 +157,7 @@ Each provider lives in **two files that must stay in sync**:
 Stages: `storage`, `document_extraction`, `embedding`, `vector_search`. Each stage's `__init__.py` exposes a `CATALOG` dict (`provider_id → metadata`); `providers/__init__.py` aggregates them into `STAGES` and exposes `full_catalog()` / `get_provider()`. `code_generator.render_pipeline()` walks a fixed `STAGE_ORDER`, loads `<stage>/<provider_id>.py.j2`, and concatenates the rendered blocks.
 
 **To add a provider:**
+
 1. Add the adapter file under the right stage (keep it dependency-free — no real SDK imports at module load).
 2. Add the matching `.py.j2` template (filename must equal the provider id, e.g. `faiss_local.py.j2`).
 3. Register the id in `providers/<stage>/__init__.py` `CATALOG`.
@@ -156,6 +170,7 @@ Stages: `storage`, `document_extraction`, `embedding`, `vector_search`. Each sta
 ### Organizations and Users pages
 
 Both `Organizations.tsx` and `Users.tsx` share a UI pattern:
+
 - **Debounced search** (300 ms) that resets `page` to 1 on each keystroke.
 - **`refreshKey` state** — incremented after any mutation to trigger a re-fetch without a full page reload.
 - **Slide-in panel** (`role="dialog"`, `z-index: 50`) for view / edit / create with mode switching.
@@ -172,14 +187,14 @@ Both `Organizations.tsx` and `Users.tsx` share a UI pattern:
 
 ## Key env vars (`backend/.env`)
 
-| Variable                      | Purpose                                      |
-|-------------------------------|----------------------------------------------|
-| `DATABASE_URL`                | PostgreSQL connection string. Without it, the app uses in-memory fallbacks. |
-| `AZURE_DOCINT_ENDPOINT`       | Enables Azure DI metadata extraction         |
-| `AZURE_OPENAI_ENDPOINT`       | Enables LLM-based recommendations            |
-| `AZURE_OPENAI_KEY`            | Auth for Azure OpenAI                        |
-| `AZURE_OPENAI_DEPLOYMENT`     | Deployment name (default: `gpt-4o-mini`)     |
-| `AZURE_OPENAI_API_VERSION`    | API version (default: `2024-10-21`)          |
+| Variable                   | Purpose                                                                     |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `DATABASE_URL`             | PostgreSQL connection string. Without it, the app uses in-memory fallbacks. |
+| `AZURE_DOCINT_ENDPOINT`    | Enables Azure DI metadata extraction                                        |
+| `AZURE_OPENAI_ENDPOINT`    | Enables LLM-based recommendations                                           |
+| `AZURE_OPENAI_KEY`         | Auth for Azure OpenAI                                                       |
+| `AZURE_OPENAI_DEPLOYMENT`  | Deployment name (default: `gpt-4o-mini`)                                    |
+| `AZURE_OPENAI_API_VERSION` | API version (default: `2024-10-21`)                                         |
 
 If neither Azure service is configured, the app still works — local extraction + rules-based recommendations.
 

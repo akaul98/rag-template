@@ -43,11 +43,11 @@ The `POST /api/upload` endpoint currently extracts document metadata by calling 
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | RAG pipeline designer | Upload a document and get metadata back quickly | I can move to the strategy recommendation step without waiting on a remote service | P0 |
-| 2 | Security-conscious user | Be sure my document content is never sent to an external service | I can analyze sensitive/internal documents safely | P0 |
-| 3 | Developer running locally | Use the upload flow without configuring Azure credentials | I can run the tool fully offline | P1 |
+| #   | Persona                   | Want                                                             | So That                                                                            | Priority |
+| --- | ------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------- |
+| 1   | RAG pipeline designer     | Upload a document and get metadata back quickly                  | I can move to the strategy recommendation step without waiting on a remote service | P0       |
+| 2   | Security-conscious user   | Be sure my document content is never sent to an external service | I can analyze sensitive/internal documents safely                                  | P0       |
+| 3   | Developer running locally | Use the upload flow without configuring Azure credentials        | I can run the tool fully offline                                                   | P1       |
 
 ---
 
@@ -67,16 +67,16 @@ The `POST /api/upload` endpoint currently extracts document metadata by calling 
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| Empty file uploaded | 400 error, "Uploaded file is empty" (unchanged). |
-| File exceeds size limit | 413 error with the configured max size (unchanged). |
-| Unsupported MIME type | 415 error, "Unsupported file type" (unchanged). |
-| Non-PDF supported file (e.g. plain text) | PDF-specific fields (`page_count`, `is_scanned`, `images`, `tables`) default sensibly; language still detected from text where possible. |
-| Scanned PDF (no extractable text) | `is_scanned = true`; language and text-derived stats degrade gracefully without erroring. |
-| PyMuPDF / pdfplumber / langdetect / filetype not installed | Endpoint falls back to an alternative that achieves the same field, or returns the field's safe default, without failing the upload. |
-| Corrupt or unparseable PDF | Upload still succeeds with best-effort metadata; missing fields take their defaults rather than raising. |
-| Language detection on very short / empty first-page text | `language` returns `null` rather than erroring. |
+| Scenario                                                   | Expected Behaviour                                                                                                                       |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty file uploaded                                        | 400 error, "Uploaded file is empty" (unchanged).                                                                                         |
+| File exceeds size limit                                    | 413 error with the configured max size (unchanged).                                                                                      |
+| Unsupported MIME type                                      | 415 error, "Unsupported file type" (unchanged).                                                                                          |
+| Non-PDF supported file (e.g. plain text)                   | PDF-specific fields (`page_count`, `is_scanned`, `images`, `tables`) default sensibly; language still detected from text where possible. |
+| Scanned PDF (no extractable text)                          | `is_scanned = true`; language and text-derived stats degrade gracefully without erroring.                                                |
+| PyMuPDF / pdfplumber / langdetect / filetype not installed | Endpoint falls back to an alternative that achieves the same field, or returns the field's safe default, without failing the upload.     |
+| Corrupt or unparseable PDF                                 | Upload still succeeds with best-effort metadata; missing fields take their defaults rather than raising.                                 |
+| Language detection on very short / empty first-page text   | `language` returns `null` rather than erroring.                                                                                          |
 
 ---
 
@@ -106,11 +106,11 @@ The `POST /api/upload` endpoint currently extracts document metadata by calling 
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Which package replaces each listed dependency if it is unavailable in the target environment (e.g. `python-magic`/`mimetypes` for MIME, `pypdf` for page count)? | backend-agent | impl | Decide during implementation; must achieve the same field result. |
-| 2 | Should the shared `analyze_file` service be branched/parameterized so only `/upload` uses the local path, or refactored in place? | backend-agent | impl | Constrain changes to the `/upload` path per the rules. |
-| 3 | How are table/image counts defined for multi-page PDFs (per-document totals vs. per-page)? | backend-agent | impl | Match current `DocumentMetadata` semantics (document totals). |
+| #   | Question                                                                                                                                                         | Owner         | Due  | Resolution                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ---- | ----------------------------------------------------------------- |
+| 1   | Which package replaces each listed dependency if it is unavailable in the target environment (e.g. `python-magic`/`mimetypes` for MIME, `pypdf` for page count)? | backend-agent | impl | Decide during implementation; must achieve the same field result. |
+| 2   | Should the shared `analyze_file` service be branched/parameterized so only `/upload` uses the local path, or refactored in place?                                | backend-agent | impl | Constrain changes to the `/upload` path per the rules.            |
+| 3   | How are table/image counts defined for multi-page PDFs (per-document totals vs. per-page)?                                                                       | backend-agent | impl | Match current `DocumentMetadata` semantics (document totals).     |
 
 ---
 

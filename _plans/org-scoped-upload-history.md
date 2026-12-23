@@ -5,6 +5,7 @@
 Spec: `_specs/org-scoped-upload-history.md`
 
 Resolved decisions:
+
 - **Admin only** gets org-wide visibility. All other roles see only their own uploads.
 - **Legacy data will be truncated** before deployment — no migration path for old rows is needed.
 
@@ -40,6 +41,7 @@ Add `org_id: str | None` and `uploaded_by: str | None` as parameters. Pass them 
 Add three parameters: `org_id: str`, `user_id: str`, `role: str`.
 
 DB path — modify the SQL `WHERE` clause:
+
 - Always filter: `d.org_id = %s`
 - If `role != "Admin"`: additionally filter `d.uploaded_by = %s`
 - For Admins, add a `LEFT JOIN users u ON d.uploaded_by = u.id` and select `u.email AS uploaded_by_email`; for non-Admins omit the join (or include it with a fixed `NULL AS uploaded_by_email` to keep column count stable).
@@ -97,6 +99,7 @@ Add `uploaded_by_email?: string` to the existing `HistoryItem` interface.
 **b) Derive `isAdmin`**: `const isAdmin = claims?.role === "Admin"`.
 
 **c) Conditionally render "Uploaded by" column**:
+
 - Add a `<th>Uploaded by</th>` header cell wrapped in `{isAdmin && (...)}`.
 - Add a matching `<td>{item.uploaded_by_email ?? "—"}</td>` body cell wrapped in `{isAdmin && (...)}`.
 
@@ -106,15 +109,15 @@ No other UI changes — the filter is entirely server-side.
 
 ## File Summary
 
-| File | Change |
-|---|---|
-| `backend/app/services/database.py` | Add `org_id`/`uploaded_by` columns + index in `_ensure_schema()`; update `db_register_document` and `db_get_history` signatures and SQL |
-| `backend/app/api/routes/upload.py` | Inject `get_current_user`; pass `org_id`/`uploaded_by` to `register_document` |
-| `backend/app/services/document_analyzer.py` | Forward `org_id`/`uploaded_by` kwargs to `db_register_document` |
-| `backend/app/api/routes/history.py` | Inject `get_current_user`; pass `org_id`/`user_id`/`role` to `db_get_history` |
-| `backend/app/models/` (HistoryItem) | Add `uploaded_by_email: str \| None = None` |
-| `frontend/src/types/api.ts` | Add `uploaded_by_email?: string` to `HistoryItem` |
-| `frontend/src/pages/History.tsx` | Read `claims.role`; show "Uploaded by" column for Admin only |
+| File                                        | Change                                                                                                                                  |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend/app/services/database.py`          | Add `org_id`/`uploaded_by` columns + index in `_ensure_schema()`; update `db_register_document` and `db_get_history` signatures and SQL |
+| `backend/app/api/routes/upload.py`          | Inject `get_current_user`; pass `org_id`/`uploaded_by` to `register_document`                                                           |
+| `backend/app/services/document_analyzer.py` | Forward `org_id`/`uploaded_by` kwargs to `db_register_document`                                                                         |
+| `backend/app/api/routes/history.py`         | Inject `get_current_user`; pass `org_id`/`user_id`/`role` to `db_get_history`                                                           |
+| `backend/app/models/` (HistoryItem)         | Add `uploaded_by_email: str \| None = None`                                                                                             |
+| `frontend/src/types/api.ts`                 | Add `uploaded_by_email?: string` to `HistoryItem`                                                                                       |
+| `frontend/src/pages/History.tsx`            | Read `claims.role`; show "Uploaded by" column for Admin only                                                                            |
 
 ---
 

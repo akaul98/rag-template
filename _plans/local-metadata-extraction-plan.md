@@ -16,9 +16,9 @@ Replace the Azure Document Intelligence (ADI) call in the `POST /api/upload` pat
 
 - `backend/app/api/routes/upload.py` is the only caller of `analyze_file(...)` (`document_analyzer.py`). `/analyze` only uses `get_document(...)`. **Therefore the upload extraction logic can be replaced without touching any other endpoint's behavior.**
 - `analyze_file` currently: computes size + mime (`mimetypes`), PDF page count + scanned flag (`pypdf`), then calls Azure DI when configured (`is_azure_di_configured()`), falling back to a `pypdf` text path. It feeds raw signals (`word_count`, `sentence_count`, `total_char_count`, `table_char_count`) into `derive_content_stats(...)`.
-- `derive_content_stats(...)` in `content_stats.py` is pure and **must keep receiving the same four raw signals** so all derived fields (`avg_words_per_page`, `text_density`, `table_ratio`, `doc_type`, `content_type`, `avg_sentence_length`) stay correct. We only change *where the signals come from*.
+- `derive_content_stats(...)` in `content_stats.py` is pure and **must keep receiving the same four raw signals** so all derived fields (`avg_words_per_page`, `text_density`, `table_ratio`, `doc_type`, `content_type`, `avg_sentence_length`) stay correct. We only change _where the signals come from_.
 - `upload.py` imports the Azure DI exception types and maps them to 502/503 responses. Once ADI is removed from this path, **those imports and exception handlers must go**.
-- MIME validation happens *before* extraction against `SUPPORTED_MIME_TYPES` (config.py). PDF-specific fields default sensibly for non-PDF supported types (images, DOCX).
+- MIME validation happens _before_ extraction against `SUPPORTED_MIME_TYPES` (config.py). PDF-specific fields default sensibly for non-PDF supported types (images, DOCX).
 - `requirements.txt` already has `pypdf` and `python-magic*`; it does **not** have PyMuPDF, pdfplumber, langdetect, or filetype.
 
 ---
@@ -38,18 +38,18 @@ Each extractor is wrapped so a missing package or parse failure degrades to a sa
 
 ## 4. Field → source mapping (and fallbacks)
 
-| Field | Primary source | Fallback if unavailable |
-|-------|----------------|-------------------------|
-| `filename` | original upload name | — |
-| `size_bytes` | `pathlib` `Path.stat().st_size` | `len(content)` |
-| `mime_type` | `filetype.guess(content).mime` | `mimetypes.guess_type` (existing logic), then `application/octet-stream` |
-| `page_count` | PyMuPDF `doc.page_count` | `pypdf` (`_pdf_page_count`) |
-| `is_scanned` | PyMuPDF: pages have images and little/no extractable text | `pypdf` text-empty heuristic (`_is_scanned_pdf`) |
-| `images` | PyMuPDF: `sum(len(page.get_images()) …)` | `0` |
-| `has_tables` / `tables` | `pdfplumber`: count `page.find_tables()` across pages | `False` / `0` |
-| `language` | `langdetect.detect()` on **first-page text only** (fitz `page[0].get_text()`) | `None` |
-| raw: `word_count`, `sentence_count`, `total_char_count` | full text via PyMuPDF → `count_words` / `count_sentences` / `len` | `pypdf` extracted text, else `0` |
-| raw: `table_char_count` | sum of characters across pdfplumber table cells | `0` |
+| Field                                                   | Primary source                                                                | Fallback if unavailable                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `filename`                                              | original upload name                                                          | —                                                                        |
+| `size_bytes`                                            | `pathlib` `Path.stat().st_size`                                               | `len(content)`                                                           |
+| `mime_type`                                             | `filetype.guess(content).mime`                                                | `mimetypes.guess_type` (existing logic), then `application/octet-stream` |
+| `page_count`                                            | PyMuPDF `doc.page_count`                                                      | `pypdf` (`_pdf_page_count`)                                              |
+| `is_scanned`                                            | PyMuPDF: pages have images and little/no extractable text                     | `pypdf` text-empty heuristic (`_is_scanned_pdf`)                         |
+| `images`                                                | PyMuPDF: `sum(len(page.get_images()) …)`                                      | `0`                                                                      |
+| `has_tables` / `tables`                                 | `pdfplumber`: count `page.find_tables()` across pages                         | `False` / `0`                                                            |
+| `language`                                              | `langdetect.detect()` on **first-page text only** (fitz `page[0].get_text()`) | `None`                                                                   |
+| raw: `word_count`, `sentence_count`, `total_char_count` | full text via PyMuPDF → `count_words` / `count_sentences` / `len`             | `pypdf` extracted text, else `0`                                         |
+| raw: `table_char_count`                                 | sum of characters across pdfplumber table cells                               | `0`                                                                      |
 
 Non-PDF supported types (images, DOCX): MIME still detected; PDF-only fields take defaults (`page_count=None`, `images=0`, `tables=0`, `is_scanned=False`); language attempted only if text is available.
 
@@ -60,11 +60,13 @@ Performance note: use PyMuPDF for text/pages/images (fast) and reserve pdfplumbe
 ## 5. Step-by-step changes
 
 ### Step 1 — Dependencies (`backend/requirements.txt`)
+
 - Add: `PyMuPDF>=1.24`, `pdfplumber>=0.11`, `langdetect>=1.0.9`, `filetype>=1.2`.
 - Keep `pypdf` (used as fallback) and Azure deps (still used by non-upload code).
 - Install into the venv and confirm imports.
 
 ### Step 2 — New service `backend/app/services/local_metadata.py`
+
 - `extract_metadata_local(path: Path, original_name: str, content: bytes) -> DocumentMetadata`.
 - Helper functions, each defensive (try/except, lazy imports so the app still boots if a package is missing):
   - `_detect_mime(content, original_name)` — filetype → mimetypes fallback.
@@ -75,6 +77,7 @@ Performance note: use PyMuPDF for text/pages/images (fast) and reserve pdfplumbe
 - Keep one INFO log line summarizing local extraction (mirrors existing logging style; no document content in logs).
 
 ### Step 3 — Update `backend/app/api/routes/upload.py` (the only endpoint changed)
+
 - Remove imports of `analyze_file` and the Azure DI exception types.
 - Replace the `try/except Azure*` block + `await analyze_file(...)` with `metadata = extract_metadata_local(dest, file.filename, content)`.
 - Decide MIME ordering: keep the pre-save validation against `SUPPORTED_MIME_TYPES` using the current best-guess, but let the stored `metadata.mime_type` come from `filetype` (more reliable via magic bytes). Ensure validation and stored value stay consistent (e.g. validate using the same `_detect_mime`).
@@ -82,6 +85,7 @@ Performance note: use PyMuPDF for text/pages/images (fast) and reserve pdfplumbe
 - Remove now-unused imports (`mimetypes` if fully superseded; keep if still used for fallback in-route).
 
 ### Step 4 — Leave untouched
+
 - `document_analyzer.py` (`analyze_file`, `register_document`, `get_document`, `StoredDocument`) — `get_document`/`register_document` still used; `analyze_file` becomes dead code for upload but is intentionally left so no other path breaks. (Optional cleanup note below.)
 - `azure_document_intelligence.py`, `content_stats.py`, `models/document.py`, `config.py`, all other routes.
 
@@ -116,11 +120,11 @@ Performance note: use PyMuPDF for text/pages/images (fast) and reserve pdfplumbe
 
 ## 8. Files touched
 
-| File | Change |
-|------|--------|
-| `backend/requirements.txt` | Add PyMuPDF, pdfplumber, langdetect, filetype |
-| `backend/app/services/local_metadata.py` | **New** — local extraction service |
-| `backend/app/api/routes/upload.py` | Swap ADI/`analyze_file` for local extraction; drop Azure imports/handlers |
+| File                                     | Change                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| `backend/requirements.txt`               | Add PyMuPDF, pdfplumber, langdetect, filetype                             |
+| `backend/app/services/local_metadata.py` | **New** — local extraction service                                        |
+| `backend/app/api/routes/upload.py`       | Swap ADI/`analyze_file` for local extraction; drop Azure imports/handlers |
 
 No frontend, model, config, or other-route changes.
 

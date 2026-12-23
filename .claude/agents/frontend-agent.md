@@ -26,15 +26,15 @@ Do not import shadcn components that are not in this list without asking first.
 
 ## File responsibilities
 
-| File | Owns |
-|------|------|
-| `pages/Phase1.jsx` | Page layout, state coordination for upload → analyze → tweak → generate flow |
-| `pages/Phase2.jsx` | Page layout, state for provider selection → generate flow |
-| `components/DocumentUpload.jsx` | File picker UI, calls `POST /upload`, emits `doc_id` and `metadata` upward |
+| File                                    | Owns                                                                                                                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pages/Phase1.jsx`                      | Page layout, state coordination for upload → analyze → tweak → generate flow                                                                                                    |
+| `pages/Phase2.jsx`                      | Page layout, state for provider selection → generate flow                                                                                                                       |
+| `components/DocumentUpload.jsx`         | File picker UI, calls `POST /upload`, emits `doc_id` and `metadata` upward                                                                                                      |
 | `components/StrategyRecommendation.jsx` | Displays Phase 1 recommendation, owns tweak fields (chunk_size, overlap, embedding_model), contains "Generate Code" button, calls `POST /generate` with Azure-locked selections |
-| `components/ProviderSelector.jsx` | Per-stage provider selection UI for Phase 2, manages local selection state, lifts final `selections` object to Phase2.jsx on confirm |
-| `components/CodeViewer.jsx` | Syntax-highlighted code display using `react-syntax-highlighter`, copy-to-clipboard button |
-| `services/api.js` | All axios calls. No fetch or direct API calls inside components ever. |
+| `components/ProviderSelector.jsx`       | Per-stage provider selection UI for Phase 2, manages local selection state, lifts final `selections` object to Phase2.jsx on confirm                                            |
+| `components/CodeViewer.jsx`             | Syntax-highlighted code display using `react-syntax-highlighter`, copy-to-clipboard button                                                                                      |
+| `services/api.js`                       | All axios calls. No fetch or direct API calls inside components ever.                                                                                                           |
 
 ## State management rules
 

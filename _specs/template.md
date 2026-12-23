@@ -38,11 +38,11 @@
 
 <!-- Format: As a [persona], I want to [action], so that [outcome]. -->
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | | | | P0 / P1 / P2 |
-| 2 | | | | P0 / P1 / P2 |
-| 3 | | | | P0 / P1 / P2 |
+| #   | Persona | Want | So That | Priority     |
+| --- | ------- | ---- | ------- | ------------ |
+| 1   |         |      |         | P0 / P1 / P2 |
+| 2   |         |      |         | P0 / P1 / P2 |
+| 3   |         |      |         | P0 / P1 / P2 |
 
 ---
 
@@ -67,12 +67,12 @@
 
 <!-- What does the user see when there's no data, an error, or an unexpected input? -->
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No data available | |
-| API error | |
-| Unauthorised user | |
-| Loading state | |
+| Scenario          | Expected Behaviour |
+| ----------------- | ------------------ |
+| No data available |                    |
+| API error         |                    |
+| Unauthorised user |                    |
+| Loading state     |                    |
 
 ---
 
@@ -103,11 +103,11 @@
 
 <!-- Things that need a decision before or during implementation -->
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
+| #   | Question | Owner | Due | Resolution |
+| --- | -------- | ----- | --- | ---------- |
+| 1   |          |       |     |            |
+| 2   |          |       |     |            |
+| 3   |          |       |     |            |
 
 ---
 

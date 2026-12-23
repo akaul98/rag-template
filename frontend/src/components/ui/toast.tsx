@@ -14,7 +14,7 @@ const ToastViewport = React.forwardRef<
     ref={ref}
     className={cn(
       "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
-      className
+      className,
     )}
     {...props}
   />
@@ -27,14 +27,13 @@ const toastVariants = cva(
     variants: {
       variant: {
         default: "border-border bg-surface text-fg",
-        destructive:
-          "destructive group border-danger bg-danger text-white",
+        destructive: "destructive group border-danger bg-danger text-white",
       },
     },
     defaultVariants: {
       variant: "default",
     },
-  }
+  },
 );
 
 const Toast = React.forwardRef<
@@ -60,7 +59,7 @@ const ToastAction = React.forwardRef<
     ref={ref}
     className={cn(
       "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium ring-offset-bg transition-colors hover:bg-hover-soft focus:outline-none focus:ring-2 focus:ring-primary-ring-strong focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-danger/30 group-[.destructive]:hover:border-danger/50 group-[.destructive]:hover:bg-danger group-[.destructive]:hover:text-white group-[.destructive]:focus:ring-danger-ring",
-      className
+      className,
     )}
     {...props}
   />
@@ -75,7 +74,7 @@ const ToastClose = React.forwardRef<
     ref={ref}
     className={cn(
       "absolute right-2 top-2 rounded-md p-1 text-fg/50 opacity-0 transition-opacity hover:text-fg focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100 group-[.destructive]:text-white/50 group-[.destructive]:hover:text-white group-[.destructive]:focus:ring-danger-ring",
-      className
+      className,
     )}
     toast-close=""
     aria-label="Close notification"

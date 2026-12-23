@@ -12,8 +12,16 @@ export function isSuperAdmin(claims: JwtClaims | null): boolean {
 }
 
 const _BASE_NAV_LINKS: NavLink[] = [
-  { to: "/step1", label: "Step 1 · Strategy", ariaLabel: "Go to Step 1 — Strategy" },
-  { to: "/step2", label: "Step 2 · Compare & Generate", ariaLabel: "Go to Step 2 — Compare and Generate" },
+  {
+    to: "/step1",
+    label: "Step 1 · Strategy",
+    ariaLabel: "Go to Step 1 — Strategy",
+  },
+  {
+    to: "/step2",
+    label: "Step 2 · Compare & Generate",
+    ariaLabel: "Go to Step 2 — Compare and Generate",
+  },
   { to: "/history", label: "History", ariaLabel: "Go to History" },
   { to: "/roles", label: "Roles", ariaLabel: "Go to Roles" },
   { to: "/users", label: "Users", ariaLabel: "Go to Users" },
@@ -35,7 +43,7 @@ export function buildNavLinks(claims: JwtClaims | null): NavLink[] {
 }
 
 export function buildOrgsFetcher(
-  claims: JwtClaims | null
+  claims: JwtClaims | null,
 ): () => Promise<Organization[]> {
   if (isSuperAdmin(claims)) {
     return () => listOrganizations({ page_size: 100 }).then((res) => res.items);

@@ -15,7 +15,9 @@ const UploadContext = createContext<UploadContextValue | null>(null);
 
 export function UploadProvider({ children }: { children: ReactNode }) {
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
-  const [selectionsCache, setSelectionsCache] = useState<Record<string, Selections>>({});
+  const [selectionsCache, setSelectionsCache] = useState<
+    Record<string, Selections>
+  >({});
   const [restoredItem, setRestoredItem] = useState<HistoryItem | null>(null);
 
   function saveSelections(docId: string, selections: Selections) {

@@ -42,15 +42,15 @@ On upload, before calling the LLM, the backend checks whether a prior 4–5-star
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | End user | Rate the Phase 1 pipeline recommendation on a 1–5 star scale | I can signal how useful the chunking/embedding strategy was | P0 |
-| 2 | End user | Rate the Phase 2 provider recommendation on a 1–5 star scale | I can signal how relevant the provider selections were | P0 |
-| 3 | End user | See my rating persisted and reflected visually in both phases | I have confidence my feedback was recorded | P0 |
-| 4 | End user | Have a highly-rated past recommendation pre-filled for similar documents on upload | I skip waiting for the LLM when a good recommendation already exists | P1 |
-| 5 | End user | Know when a recommendation came from history vs the LLM vs rules | I can decide whether to trust it or regenerate | P1 |
-| 6 | End user | Discard a reused recommendation and get a fresh one | I retain full control if the reused result doesn't fit | P1 |
-| 7 | End user | Still tweak any recommendation before generating code | I retain full control of pipeline parameters | P0 |
+| #   | Persona  | Want                                                                               | So That                                                              | Priority |
+| --- | -------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
+| 1   | End user | Rate the Phase 1 pipeline recommendation on a 1–5 star scale                       | I can signal how useful the chunking/embedding strategy was          | P0       |
+| 2   | End user | Rate the Phase 2 provider recommendation on a 1–5 star scale                       | I can signal how relevant the provider selections were               | P0       |
+| 3   | End user | See my rating persisted and reflected visually in both phases                      | I have confidence my feedback was recorded                           | P0       |
+| 4   | End user | Have a highly-rated past recommendation pre-filled for similar documents on upload | I skip waiting for the LLM when a good recommendation already exists | P1       |
+| 5   | End user | Know when a recommendation came from history vs the LLM vs rules                   | I can decide whether to trust it or regenerate                       | P1       |
+| 6   | End user | Discard a reused recommendation and get a fresh one                                | I retain full control if the reused result doesn't fit               | P1       |
+| 7   | End user | Still tweak any recommendation before generating code                              | I retain full control of pipeline parameters                         | P0       |
 
 ---
 
@@ -81,15 +81,15 @@ On upload, before calling the LLM, the backend checks whether a prior 4–5-star
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No prior 4–5-star match on upload | LLM/rules runs normally; no banner shown |
-| Multiple matching past recommendations | Use the most recent 4–5-star match |
+| Scenario                                            | Expected Behaviour                                                           |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| No prior 4–5-star match on upload                   | LLM/rules runs normally; no banner shown                                     |
+| Multiple matching past recommendations              | Use the most recent 4–5-star match                                           |
 | User clicks "Regenerate" on a reused recommendation | LLM call is triggered; Source updates to `LLM` or `Rules`; banner disappears |
-| User changes rating after submitting | New rating submitted as an additional record; latest star state shown |
-| `/api/feedback` call fails | Toast error shown; star control reverts to unrated |
-| Reused recommendation has a missing field | Fall back to fresh LLM/rules call; log a warning |
-| User re-uploads the same document | Reuse check runs again; rating widget resets to unrated |
+| User changes rating after submitting                | New rating submitted as an additional record; latest star state shown        |
+| `/api/feedback` call fails                          | Toast error shown; star control reverts to unrated                           |
+| Reused recommendation has a missing field           | Fall back to fresh LLM/rules call; log a warning                             |
+| User re-uploads the same document                   | Reuse check runs again; rating widget resets to unrated                      |
 
 ---
 
@@ -125,12 +125,12 @@ On upload, before calling the LLM, the backend checks whether a prior 4–5-star
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | What metadata fields define "similar"? | Backend / Adarsh | — | Exact match on `doc_type` + `language` + size bucket (small / medium / large derived from `page_count`) |
-| 2 | Should the reuse check run as part of the upload response or as a separate call after upload? | Backend | — | |
-| 3 | Should a reused recommendation be re-persisted as a new row? | Backend | — | Yes — persisted as a new row linked to the current `doc_id` so it can itself be rated |
-| 4 | Is there a minimum number of prior 4–5-star recommendations required before reuse is enabled? | Product | — | No minimum |
+| #   | Question                                                                                      | Owner            | Due | Resolution                                                                                              |
+| --- | --------------------------------------------------------------------------------------------- | ---------------- | --- | ------------------------------------------------------------------------------------------------------- |
+| 1   | What metadata fields define "similar"?                                                        | Backend / Adarsh | —   | Exact match on `doc_type` + `language` + size bucket (small / medium / large derived from `page_count`) |
+| 2   | Should the reuse check run as part of the upload response or as a separate call after upload? | Backend          | —   |                                                                                                         |
+| 3   | Should a reused recommendation be re-persisted as a new row?                                  | Backend          | —   | Yes — persisted as a new row linked to the current `doc_id` so it can itself be rated                   |
+| 4   | Is there a minimum number of prior 4–5-star recommendations required before reuse is enabled? | Product          | —   | No minimum                                                                                              |
 
 ---
 

@@ -30,7 +30,10 @@ export function ConfirmModal({
         aria-labelledby="confirm-modal-title"
         className="relative bg-surface border border-border rounded-lg p-6 w-full max-w-sm shadow-xl"
       >
-        <h3 id="confirm-modal-title" className="text-base font-semibold mb-2 m-0">
+        <h3
+          id="confirm-modal-title"
+          className="text-base font-semibold mb-2 m-0"
+        >
           {title}
         </h3>
         <div className="text-sm text-fg-muted mb-3">{description}</div>

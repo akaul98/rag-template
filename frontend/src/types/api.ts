@@ -1,8 +1,5 @@
 export type StageId =
-  | "storage"
-  | "document_extraction"
-  | "embedding"
-  | "vector_search";
+  "storage" | "document_extraction" | "embedding" | "vector_search";
 
 export interface DocumentMetadata {
   filename?: string;

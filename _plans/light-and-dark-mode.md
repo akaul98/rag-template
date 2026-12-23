@@ -48,45 +48,45 @@ Define semantic tokens (not raw colors) so component CSS reads intent, not paint
 
 ```css
 :root {
-  --color-bg:          #f7f8fa;
-  --color-surface:     #ffffff;       /* cards, header */
-  --color-fg:          #1d1f23;
-  --color-fg-muted:    #555;
-  --color-fg-subtle:   #888;
-  --color-border:      #e3e6eb;
-  --color-border-strong:#d0d4dc;
-  --color-primary:     #2c5cff;
-  --color-primary-hover:#1e4ae0;
+  --color-bg: #f7f8fa;
+  --color-surface: #ffffff; /* cards, header */
+  --color-fg: #1d1f23;
+  --color-fg-muted: #555;
+  --color-fg-subtle: #888;
+  --color-border: #e3e6eb;
+  --color-border-strong: #d0d4dc;
+  --color-primary: #2c5cff;
+  --color-primary-hover: #1e4ae0;
   --color-primary-ring: rgba(44, 92, 255, 0.15);
-  --color-success:     #16a34a;
-  --color-success-hover:#15803d;
-  --color-danger:      #dc2626;
-  --color-danger-hover:#b91c1c;
-  --color-disabled:    #9ca3af;
-  --color-hover-soft:  #f0f2f5;
-  --color-code-bg:     #f6f8fa;   /* light VS code-ish backdrop */
-  --color-code-fg:     #1d1f23;
+  --color-success: #16a34a;
+  --color-success-hover: #15803d;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-disabled: #9ca3af;
+  --color-hover-soft: #f0f2f5;
+  --color-code-bg: #f6f8fa; /* light VS code-ish backdrop */
+  --color-code-fg: #1d1f23;
 }
 
 :root[data-theme="dark"] {
-  --color-bg:          #0f1115;
-  --color-surface:     #181b22;
-  --color-fg:          #e6e6e6;
-  --color-fg-muted:    #a8aeba;
-  --color-fg-subtle:   #777e8c;
-  --color-border:      #2a2f3a;
-  --color-border-strong:#3b414d;
-  --color-primary:     #6b8cff;       /* lifted for WCAG AA on dark */
-  --color-primary-hover:#8aa1ff;
+  --color-bg: #0f1115;
+  --color-surface: #181b22;
+  --color-fg: #e6e6e6;
+  --color-fg-muted: #a8aeba;
+  --color-fg-subtle: #777e8c;
+  --color-border: #2a2f3a;
+  --color-border-strong: #3b414d;
+  --color-primary: #6b8cff; /* lifted for WCAG AA on dark */
+  --color-primary-hover: #8aa1ff;
   --color-primary-ring: rgba(107, 140, 255, 0.25);
-  --color-success:     #4ade80;
-  --color-success-hover:#22c55e;
-  --color-danger:      #f87171;
-  --color-danger-hover:#ef4444;
-  --color-disabled:    #4b5563;
-  --color-hover-soft:  #232833;
-  --color-code-bg:     #0e1116;
-  --color-code-fg:     #e6e6e6;
+  --color-success: #4ade80;
+  --color-success-hover: #22c55e;
+  --color-danger: #f87171;
+  --color-danger-hover: #ef4444;
+  --color-disabled: #4b5563;
+  --color-hover-soft: #232833;
+  --color-code-bg: #0e1116;
+  --color-code-fg: #e6e6e6;
 }
 ```
 
@@ -100,13 +100,20 @@ Inline, synchronous, in `<head>`:
 <script>
   (function () {
     try {
-      var saved = localStorage.getItem('rag-builder.theme');
-      var pref  = (saved === 'light' || saved === 'dark' || saved === 'system') ? saved : 'system';
-      var dark  = pref === 'dark' || (pref === 'system' &&
-                  window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    } catch (e) { /* private mode etc. — fall through to light */ }
+      var saved = localStorage.getItem("rag-builder.theme");
+      var pref =
+        saved === "light" || saved === "dark" || saved === "system"
+          ? saved
+          : "system";
+      var dark =
+        pref === "dark" ||
+        (pref === "system" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    } catch (e) {
+      /* private mode etc. — fall through to light */
+    }
   })();
 </script>
 ```
@@ -117,27 +124,26 @@ The `colorScheme` style also tells the browser to render native form controls (s
 
 ```jsx
 const ThemeContext = createContext(null);
-const STORAGE_KEY = 'rag-builder.theme';
+const STORAGE_KEY = "rag-builder.theme";
 
 export function ThemeProvider({ children }) {
   const [preference, setPreferenceState] = useState(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return ['light', 'dark', 'system'].includes(saved) ? saved : 'system';
+    return ["light", "dark", "system"].includes(saved) ? saved : "system";
   });
   const [systemDark, setSystemDark] = useState(
-    () => window.matchMedia('(prefers-color-scheme: dark)').matches
+    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
   );
 
   useEffect(() => {
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = (e) => setSystemDark(e.matches);
-    mql.addEventListener('change', handler);
-    return () => mql.removeEventListener('change', handler);
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
   }, []);
 
-  const resolvedTheme = preference === 'system'
-    ? (systemDark ? 'dark' : 'light')
-    : preference;
+  const resolvedTheme =
+    preference === "system" ? (systemDark ? "dark" : "light") : preference;
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
@@ -146,7 +152,9 @@ export function ThemeProvider({ children }) {
 
   const setPreference = useCallback((next) => {
     setPreferenceState(next);
-    try { localStorage.setItem(STORAGE_KEY, next); } catch {}
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {}
   }, []);
 
   return (
@@ -163,9 +171,9 @@ export const useTheme = () => useContext(ThemeContext);
 
 ```jsx
 const OPTIONS = [
-  { value: 'light',  icon: '☀', label: 'Light' },
-  { value: 'system', icon: '🖥', label: 'System' },
-  { value: 'dark',   icon: '☾', label: 'Dark' },
+  { value: "light", icon: "☀", label: "Light" },
+  { value: "system", icon: "🖥", label: "System" },
+  { value: "dark", icon: "☾", label: "Dark" },
 ];
 
 export default function ThemeToggle() {
@@ -197,31 +205,31 @@ Active state styled via `[aria-pressed="true"]` → `background: var(--color-hov
 Drop the existing inline `<pre>` for:
 
 ```jsx
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vs, vs2015 } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { useTheme } from '../contexts/ThemeContext';
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { vs, vs2015 } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { useTheme } from "../contexts/ThemeContext";
 
 const { resolvedTheme } = useTheme();
 <SyntaxHighlighter
   language="python"
-  style={resolvedTheme === 'dark' ? vs2015 : vs}
+  style={resolvedTheme === "dark" ? vs2015 : vs}
   customStyle={{ margin: 0, borderRadius: 6, fontSize: 13 }}
 >
   {code}
-</SyntaxHighlighter>
+</SyntaxHighlighter>;
 ```
 
 Keep `.code-header`, copy button, and `.env-hint` as they are — only the `<pre>` is replaced.
 
 ## Edge cases handled
 
-| Spec edge case | Where it's handled |
-| --- | --- |
-| First visit, no stored pref → use OS pref | Pre-paint script + initial `useState` |
-| OS changes while on "System" → live update | `matchMedia('change')` listener in `ThemeProvider` |
-| `localStorage` unavailable (private mode) | All reads/writes wrapped in `try/catch`; in-memory state survives the session |
-| Slow connection → no theme flash | Inline pre-paint script runs synchronously before React |
-| Stored value the app no longer supports | Allow-list check in init falls back to `'system'` |
+| Spec edge case                             | Where it's handled                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------- |
+| First visit, no stored pref → use OS pref  | Pre-paint script + initial `useState`                                         |
+| OS changes while on "System" → live update | `matchMedia('change')` listener in `ThemeProvider`                            |
+| `localStorage` unavailable (private mode)  | All reads/writes wrapped in `try/catch`; in-memory state survives the session |
+| Slow connection → no theme flash           | Inline pre-paint script runs synchronously before React                       |
+| Stored value the app no longer supports    | Allow-list check in init falls back to `'system'`                             |
 
 ## Verification
 

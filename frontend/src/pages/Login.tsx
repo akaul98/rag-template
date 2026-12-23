@@ -60,7 +60,8 @@ export default function Login() {
       setMaskedPhone(result.masked_phone);
       setStep(2);
     } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
       if (status === 401) {
         setStep1Errors({ general: "Invalid email or organisation code" });
       } else if (status === 422) {
@@ -83,12 +84,15 @@ export default function Login() {
       login(result.access_token);
       navigate("/step1", { replace: true });
     } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
       if (status === 401) {
-        const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
-          ?.detail;
+        const detail = (err as { response?: { data?: { detail?: string } } })
+          ?.response?.data?.detail;
         if (detail === "OTP expired or not found") {
-          setStep2Errors({ otp: "This code has expired. Please request a new one." });
+          setStep2Errors({
+            otp: "This code has expired. Please request a new one.",
+          });
         } else {
           setStep2Errors({ otp: "Incorrect code. Please try again." });
         }
@@ -105,13 +109,18 @@ export default function Login() {
       <div className="w-full max-w-md bg-surface border border-border rounded-xl p-8 shadow-sm">
         <h1 className="text-2xl font-semibold text-fg mb-1">RAG Builder</h1>
         <p className="text-sm text-fg-muted mb-6">
-          {step === 1 ? "Sign in to your account" : `Enter the code sent to ${maskedPhone}`}
+          {step === 1
+            ? "Sign in to your account"
+            : `Enter the code sent to ${maskedPhone}`}
         </p>
 
         {step === 1 ? (
           <form onSubmit={handleSendOtp} noValidate>
             <div className="mb-4">
-              <label htmlFor="email" className="block text-sm font-medium text-fg mb-1">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-fg mb-1"
+              >
                 Email
               </label>
               <Input
@@ -119,19 +128,28 @@ export default function Login() {
                 type="email"
                 autoComplete="email"
                 value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, email: e.target.value }))
+                }
                 aria-describedby={step1Errors.email ? "email-error" : undefined}
                 aria-invalid={!!step1Errors.email}
               />
               {step1Errors.email && (
-                <p id="email-error" className="mt-1 text-sm text-red-500" role="alert">
+                <p
+                  id="email-error"
+                  className="mt-1 text-sm text-red-500"
+                  role="alert"
+                >
                   {step1Errors.email}
                 </p>
               )}
             </div>
 
             <div className="mb-5">
-              <label htmlFor="orgCode" className="block text-sm font-medium text-fg mb-1">
+              <label
+                htmlFor="orgCode"
+                className="block text-sm font-medium text-fg mb-1"
+              >
                 Organisation Code
               </label>
               <Input
@@ -139,12 +157,20 @@ export default function Login() {
                 type="text"
                 autoComplete="organization"
                 value={form.orgCode}
-                onChange={(e) => setForm((f) => ({ ...f, orgCode: e.target.value }))}
-                aria-describedby={step1Errors.orgCode ? "orgCode-error" : undefined}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, orgCode: e.target.value }))
+                }
+                aria-describedby={
+                  step1Errors.orgCode ? "orgCode-error" : undefined
+                }
                 aria-invalid={!!step1Errors.orgCode}
               />
               {step1Errors.orgCode && (
-                <p id="orgCode-error" className="mt-1 text-sm text-red-500" role="alert">
+                <p
+                  id="orgCode-error"
+                  className="mt-1 text-sm text-red-500"
+                  role="alert"
+                >
                   {step1Errors.orgCode}
                 </p>
               )}
@@ -163,7 +189,10 @@ export default function Login() {
         ) : (
           <form onSubmit={handleVerifyOtp} noValidate>
             <div className="mb-5">
-              <label htmlFor="otp" className="block text-sm font-medium text-fg mb-1">
+              <label
+                htmlFor="otp"
+                className="block text-sm font-medium text-fg mb-1"
+              >
                 One-Time Password
               </label>
               <Input
@@ -180,7 +209,11 @@ export default function Login() {
                 className="tracking-widest text-center text-lg"
               />
               {step2Errors.otp && (
-                <p id="otp-error" className="mt-1 text-sm text-red-500" role="alert">
+                <p
+                  id="otp-error"
+                  className="mt-1 text-sm text-red-500"
+                  role="alert"
+                >
                   {step2Errors.otp}
                 </p>
               )}

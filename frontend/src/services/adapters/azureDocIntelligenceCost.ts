@@ -27,7 +27,7 @@ export interface CostEstimate {
  * @returns A CostEstimate object with the amount and formatted string, or null if pageCount is unavailable.
  */
 export function calculateDocumentProcessingCost(
-  pageCount: number | null | undefined
+  pageCount: number | null | undefined,
 ): CostEstimate | null {
   if (pageCount == null || pageCount <= 0) {
     return null;

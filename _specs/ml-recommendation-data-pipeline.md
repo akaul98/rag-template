@@ -28,12 +28,14 @@ is designed to be forward-compatible with ML training without requiring migratio
 ## Scope
 
 ### In scope
+
 - Create `recommendations` table and write one row per `/api/recommend` call
 - Create `recommendation_feedback` table and write one row when user gives signal
 - Surface `recommendation_id` in the `/api/recommend` response (only addition to existing contract)
 - New `POST /api/feedback` endpoint
 
 ### Out of scope (future features)
+
 - `/api/training-data` export endpoint
 - `RECOMMENDATION_SOURCE` feature flag
 - ML model loading or inference
@@ -46,12 +48,12 @@ is designed to be forward-compatible with ML training without requiring migratio
 
 `recommendations` and `recommendation_feedback` must stay separate:
 
-| Reason | Detail |
-|--------|--------|
-| Different lifecycles | Recommendation written once on inference, never updated. Feedback written later by a different actor (the user). |
-| Append-only integrity | `recommendations` should never be UPDATEd — each row is a timestamped event. Combining would require UPDATE operations on what should be immutable records. |
-| Optional relationship | Most recommendations will never have feedback. One combined table means nullable columns on every row for fields that only apply to ~30% of rows. |
-| Future ML training | The ML training query is a clean JOIN between features (recommendations) and labels (feedback). Combined table makes that query ambiguous and harder to weight correctly. |
+| Reason                | Detail                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Different lifecycles  | Recommendation written once on inference, never updated. Feedback written later by a different actor (the user).                                                          |
+| Append-only integrity | `recommendations` should never be UPDATEd — each row is a timestamped event. Combining would require UPDATE operations on what should be immutable records.               |
+| Optional relationship | Most recommendations will never have feedback. One combined table means nullable columns on every row for fields that only apply to ~30% of rows.                         |
+| Future ML training    | The ML training query is a clean JOIN between features (recommendations) and labels (feedback). Combined table makes that query ambiguous and harder to weight correctly. |
 | Document purge safety | `recommendations` uses `ON DELETE SET NULL` on `doc_id` so training rows survive if a document is deleted. Feedback only FK's to `recommendations`, never to `documents`. |
 
 ---
@@ -174,7 +176,7 @@ One field is added to the response: `recommendation_id`.
   "top_k": 5,
   "rationale": "High table density requires structure-aware chunking.",
 
-  "recommendation_id": "a1b2c3d4-e5f6-..."   // ADDED — needed for feedback POST
+  "recommendation_id": "a1b2c3d4-e5f6-...", // ADDED — needed for feedback POST
 }
 ```
 
@@ -195,21 +197,21 @@ Content-Type: application/json
 
 ```jsonc
 {
-  "recommendation_id": "a1b2c3d4-...",    // required
-  "outcome": "modified",                   // required
-  "notes": "Chunk size was too large",     // optional
-  "final_chunk_size": 256,                // optional — only changed fields
-  "final_chunking_strategy": "sentence"   // optional — only changed fields
+  "recommendation_id": "a1b2c3d4-...", // required
+  "outcome": "modified", // required
+  "notes": "Chunk size was too large", // optional
+  "final_chunk_size": 256, // optional — only changed fields
+  "final_chunking_strategy": "sentence", // optional — only changed fields
 }
 ```
 
 **Responses:**
 
-| Status | When |
-|--------|------|
-| `200 OK` | Feedback written successfully |
+| Status          | When                                                        |
+| --------------- | ----------------------------------------------------------- |
+| `200 OK`        | Feedback written successfully                               |
 | `404 Not Found` | `recommendation_id` does not exist — no orphan rows created |
-| `409 Conflict` | Feedback already exists for this `recommendation_id` |
+| `409 Conflict`  | Feedback already exists for this `recommendation_id`        |
 
 ---
 
@@ -220,14 +222,14 @@ Content-Type: application/json
 - [ ] **Migration 001:** Create `recommendations` table with all columns and indexes
 - [ ] **Migration 002:** Create `recommendation_feedback` table with unique constraint and index
 - [ ] **`recommendation_store.py`** ← NEW service — isolates all DB write logic from the recommender.
-  Exposes two functions:
+      Exposes two functions:
   - `async def save_recommendation(rec: RecommendationRecord) -> UUID`
   - `async def save_feedback(feedback: FeedbackRequest) -> None`
 - [ ] **`pipeline_recommender.py`** ← MODIFY — after `_llm_recommend()` resolves, enqueue
-  `save_recommendation()` as a `BackgroundTask`. Populate `source`, `model_version`,
-  `confidence`, and `raw_llm_response` per the conventions in the schema comments above.
+      `save_recommendation()` as a `BackgroundTask`. Populate `source`, `model_version`,
+      `confidence`, and `raw_llm_response` per the conventions in the schema comments above.
 - [ ] **`/api/recommend` response** — append `recommendation_id` (UUID string) to the
-  existing `PipelineRecommendation` Pydantic model. Do not change any other field.
+      existing `PipelineRecommendation` Pydantic model. Do not change any other field.
 - [ ] **Pydantic models** in `backend/app/models/recommendation.py` ← NEW:
   - `RecommendationRecord` — mirrors the `recommendations` table columns
   - `FeedbackRequest` — request body for `POST /api/feedback`
@@ -240,8 +242,8 @@ Content-Type: application/json
 ### P1 — Follow-up sprint
 
 - [ ] **Frontend:** Thumbs up/down widget on Agent Decisions tab. POSTs to
-  `/api/feedback` using `recommendation_id` from the recommendation response.
-  Shows confirmation state after submit.
+      `/api/feedback` using `recommendation_id` from the recommendation response.
+      Shows confirmation state after submit.
 - [ ] **Frontend:** Optional `notes` textarea shown when user clicks thumbs down.
 
 ### Out of scope for this ticket
@@ -275,12 +277,12 @@ backend/
 
 ## Edge Cases
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| DB write fails after recommendation returned | Log `WARNING`, do not retry, user unaffected |
-| `recommendation_id` missing from feedback POST | `404` — no orphan rows |
-| Duplicate feedback for same recommendation | `409` — enforced by `UNIQUE(recommendation_id)` at DB level |
-| Document deleted after recommendation stored | `doc_id` → `NULL` via `ON DELETE SET NULL`, training row preserved |
+| Scenario                                       | Expected Behaviour                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| DB write fails after recommendation returned   | Log `WARNING`, do not retry, user unaffected                                          |
+| `recommendation_id` missing from feedback POST | `404` — no orphan rows                                                                |
+| Duplicate feedback for same recommendation     | `409` — enforced by `UNIQUE(recommendation_id)` at DB level                           |
+| Document deleted after recommendation stored   | `doc_id` → `NULL` via `ON DELETE SET NULL`, training row preserved                    |
 | LLM returns malformed JSON, corrected by rules | Write with `source='llm'`, `confidence=0.6`, full broken output in `raw_llm_response` |
 
 ---
@@ -311,12 +313,12 @@ backend/
 
 ## Open Questions
 
-| # | Question | Owner | Resolution |
-|---|----------|-------|------------|
-| 1 | Minimum row count to trigger ML promotion decision (suggested: 500 accepted rows) | Data scientist | — |
-| 2 | ML algorithm family for future training (XGBoost/LightGBM preferred for tabular) | Data scientist | — |
-| 3 | Model artefact location when ready: repo vs Azure Blob at startup | Backend engineer | — |
-| 4 | ~~Does frontend need `recommendation_id` for the feedback widget?~~ | — | **Resolved: Yes** — appended to `/api/recommend` response |
+| #   | Question                                                                          | Owner            | Resolution                                                |
+| --- | --------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------- |
+| 1   | Minimum row count to trigger ML promotion decision (suggested: 500 accepted rows) | Data scientist   | —                                                         |
+| 2   | ML algorithm family for future training (XGBoost/LightGBM preferred for tabular)  | Data scientist   | —                                                         |
+| 3   | Model artefact location when ready: repo vs Azure Blob at startup                 | Backend engineer | —                                                         |
+| 4   | ~~Does frontend need `recommendation_id` for the feedback widget?~~               | —                | **Resolved: Yes** — appended to `/api/recommend` response |
 
 ---
 

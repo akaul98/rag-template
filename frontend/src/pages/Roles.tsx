@@ -61,7 +61,8 @@ function getDetail(err: unknown): string | null {
     (err as { response: { data?: { detail?: string } } }).response !== null
   ) {
     return (
-      (err as { response: { data?: { detail?: string } } }).response.data?.detail ?? null
+      (err as { response: { data?: { detail?: string } } }).response.data
+        ?.detail ?? null
     );
   }
   return null;
@@ -116,7 +117,9 @@ function RolePanel({
   onCancelEdit,
   onDelete,
 }: RolePanelProps) {
-  const [name, setName] = useState(mode === "create" ? "" : (selected?.name ?? ""));
+  const [name, setName] = useState(
+    mode === "create" ? "" : (selected?.name ?? ""),
+  );
   const [error, setError] = useState<string | undefined>();
   const [nameChecking, setNameChecking] = useState(false);
 
@@ -161,23 +164,44 @@ function RolePanel({
   const buttons: ActionButton[] =
     mode === "view"
       ? isSeeded
-        ? [{ label: "Close", onClick: onClose, variant: "secondary", flex1: true }]
+        ? [
+            {
+              label: "Close",
+              onClick: onClose,
+              variant: "secondary",
+              flex1: true,
+            },
+          ]
         : [
             { label: "Edit", onClick: onEdit, flex1: true },
             { label: "Delete", onClick: onDelete, variant: "destructive" },
           ]
       : mode === "edit"
         ? [
-            { label: saving ? "Updating…" : "Update", onClick: handleSubmit, disabled: saving, flex1: true },
+            {
+              label: saving ? "Updating…" : "Update",
+              onClick: handleSubmit,
+              disabled: saving,
+              flex1: true,
+            },
             { label: "Cancel", onClick: onCancelEdit, variant: "secondary" },
           ]
         : [
-            { label: saving ? "Saving…" : "Save", onClick: handleSubmit, disabled: saving, flex1: true },
+            {
+              label: saving ? "Saving…" : "Save",
+              onClick: handleSubmit,
+              disabled: saving,
+              flex1: true,
+            },
             { label: "Cancel", onClick: onClose, variant: "secondary" },
           ];
 
   return (
-    <SlidePanel title={title} onClose={onClose} footer={<PanelActionBar buttons={buttons} />}>
+    <SlidePanel
+      title={title}
+      onClose={onClose}
+      footer={<PanelActionBar buttons={buttons} />}
+    >
       {isSeeded && (
         <div className="flex items-center gap-2 rounded-md bg-fg-subtle/10 border border-border px-3 py-2 text-sm text-fg-muted">
           <svg
@@ -226,12 +250,16 @@ function RolePanel({
       {mode !== "create" && selected && (
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border text-sm text-fg-muted">
           <div>
-            <p className="font-medium text-xs uppercase tracking-wide mb-1">Created</p>
+            <p className="font-medium text-xs uppercase tracking-wide mb-1">
+              Created
+            </p>
             <p>{formatDate(selected.created_on)}</p>
             <p className="text-xs truncate">{selected.created_by}</p>
           </div>
           <div>
-            <p className="font-medium text-xs uppercase tracking-wide mb-1">Updated</p>
+            <p className="font-medium text-xs uppercase tracking-wide mb-1">
+              Updated
+            </p>
             <p>{formatDate(selected.updated_on)}</p>
             <p className="text-xs truncate">{selected.updated_by}</p>
           </div>
@@ -253,11 +281,19 @@ export default function Roles() {
   const [deleteTarget, setDeleteTarget] = useState<Role | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const { items: rawRoles, total: rawTotal, page, setPage, search, setSearch, loading, refresh } =
-    useEntityList<Role>({
-      fetcher: (params) => listRoles(params),
-      pageSize: PAGE_SIZE,
-    });
+  const {
+    items: rawRoles,
+    total: rawTotal,
+    page,
+    setPage,
+    search,
+    setSearch,
+    loading,
+    refresh,
+  } = useEntityList<Role>({
+    fetcher: (params) => listRoles(params),
+    pageSize: PAGE_SIZE,
+  });
 
   const roles = rawRoles.filter((r) => !HIDDEN_NAMES.has(r.name));
   const total = rawTotal - (rawRoles.length - roles.length);
@@ -341,14 +377,18 @@ export default function Roles() {
       key: "created_on",
       label: "Created On",
       render: (r) => (
-        <span className="text-fg-muted whitespace-nowrap">{formatDate(r.created_on)}</span>
+        <span className="text-fg-muted whitespace-nowrap">
+          {formatDate(r.created_on)}
+        </span>
       ),
     },
     {
       key: "updated_on",
       label: "Updated On",
       render: (r) => (
-        <span className="text-fg-muted whitespace-nowrap">{formatDate(r.updated_on)}</span>
+        <span className="text-fg-muted whitespace-nowrap">
+          {formatDate(r.updated_on)}
+        </span>
       ),
     },
   ];
@@ -378,7 +418,8 @@ export default function Roles() {
         skeletonRows={5}
         emptyMessage={
           <>
-            No roles found. Click <strong>Add Role</strong> to create the first one.
+            No roles found. Click <strong>Add Role</strong> to create the first
+            one.
           </>
         }
         page={page}
@@ -411,7 +452,8 @@ export default function Roles() {
           title="Delete role?"
           description={
             <>
-              <strong>{deleteTarget.name}</strong> will be permanently removed from the system.
+              <strong>{deleteTarget.name}</strong> will be permanently removed
+              from the system.
             </>
           }
           error={deleteError}

@@ -62,12 +62,12 @@ Rag/
 
 ## API contract (current)
 
-| Method | Path          | Purpose                                                                                          |
-|--------|---------------|--------------------------------------------------------------------------------------------------|
-| POST   | `/upload`     | Multipart upload. Returns `{ doc_id, metadata }`.                                                |
-| POST   | `/analyze`    | Body `{ doc_id }`. Returns Phase 1 recommendation (chunking + models).                           |
-| GET    | `/providers`  | Returns the catalog: stages × providers with display metadata.                                   |
-| POST   | `/generate`   | Body `{ selections: { stage: provider_id }, params?: { chunk_size, overlap, embedding_model } }`. Returns rendered code. |
+| Method | Path         | Purpose                                                                                                                  |
+| ------ | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/upload`    | Multipart upload. Returns `{ doc_id, metadata }`.                                                                        |
+| POST   | `/analyze`   | Body `{ doc_id }`. Returns Phase 1 recommendation (chunking + models).                                                   |
+| GET    | `/providers` | Returns the catalog: stages × providers with display metadata.                                                           |
+| POST   | `/generate`  | Body `{ selections: { stage: provider_id }, params?: { chunk_size, overlap, embedding_model } }`. Returns rendered code. |
 
 ## Phase 1 — decision logic
 
@@ -116,6 +116,7 @@ Each provider lives in two places that **must stay in sync**:
 - `backend/app/templates/<stage>/<provider>.py.j2` — Jinja2 template rendered by `/generate`.
 
 To add a provider:
+
 1. Drop the adapter file under the right stage.
 2. Drop the matching `.py.j2` template.
 3. Register the provider in `providers/<stage>/__init__.py` (`CATALOG` dict).

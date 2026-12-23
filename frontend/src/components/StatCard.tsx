@@ -21,13 +21,13 @@ export function StatCard({
     <div
       className={cn(
         "bg-surface border border-border rounded-lg p-3 text-center",
-        className
+        className,
       )}
     >
       <div
         className={cn(
           "text-lg font-semibold tabular-nums",
-          highlight ? "text-emerald-400" : "text-fg"
+          highlight ? "text-emerald-400" : "text-fg",
         )}
       >
         {value}

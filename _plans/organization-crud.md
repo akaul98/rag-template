@@ -45,15 +45,16 @@ to the existing `_DOCS_FALLBACK`.
 
 **New async functions to add in `database.py`:**
 
-| Function | Signature | Notes |
-|---|---|---|
-| `db_list_organizations` | `(page, page_size, search, plan) -> dict` | Returns `{items, total, page, page_size}`; ILIKE on name/org_code for search, exact match on plan_selected |
-| `db_get_organization` | `(org_id: str) -> dict \| None` | SELECT by id |
-| `db_create_organization` | `(data: dict) -> dict` | INSERT … RETURNING *; raises `IntegrityError` on duplicate `org_code` |
-| `db_update_organization` | `(org_id: str, data: dict) -> dict \| None` | UPDATE … RETURNING *; sets `updated_on = NOW()` |
-| `db_delete_organization` | `(org_id: str) -> bool` | DELETE; returns True if a row was deleted |
+| Function                 | Signature                                   | Notes                                                                                                      |
+| ------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `db_list_organizations`  | `(page, page_size, search, plan) -> dict`   | Returns `{items, total, page, page_size}`; ILIKE on name/org_code for search, exact match on plan_selected |
+| `db_get_organization`    | `(org_id: str) -> dict \| None`             | SELECT by id                                                                                               |
+| `db_create_organization` | `(data: dict) -> dict`                      | INSERT … RETURNING *; raises `IntegrityError` on duplicate `org_code`                                      |
+| `db_update_organization` | `(org_id: str, data: dict) -> dict \| None` | UPDATE … RETURNING *; sets `updated_on = NOW()`                                                            |
+| `db_delete_organization` | `(org_id: str) -> bool`                     | DELETE; returns True if a row was deleted                                                                  |
 
 `db_list_organizations` query pattern:
+
 ```sql
 SELECT * FROM organizations
 WHERE (name ILIKE %search% OR org_code ILIKE %search%)   -- only when search given
@@ -62,6 +63,7 @@ ORDER BY created_on DESC
 LIMIT %page_size% OFFSET %offset%;
 -- run a matching COUNT(*) query for total
 ```
+
 In-memory fallback performs equivalent Python-side filtering on `_ORGS_FALLBACK`.
 
 All functions follow the existing pattern: synchronous inner `_do`, wrapped
@@ -91,15 +93,16 @@ Export them from `backend/app/models/__init__.py`.
 Thin router, no business logic. All DB calls go to `database.py` functions
 added in Step 1.
 
-| Method | Path | Handler | Notes |
-|--------|------|---------|-------|
-| GET | `/organizations` | `list_organizations` | Query params: `page=1`, `page_size=20`, `search?`, `plan?`; returns `OrganizationListResponse` |
-| POST | `/organizations` | `create_organization` | 409 on duplicate `org_code` |
-| GET | `/organizations/{org_id}` | `get_organization` | 404 if not found |
-| PUT | `/organizations/{org_id}` | `update_organization` | 404 if not found |
-| DELETE | `/organizations/{org_id}` | `delete_organization` | 404 if not found; returns 204 |
+| Method | Path                      | Handler               | Notes                                                                                          |
+| ------ | ------------------------- | --------------------- | ---------------------------------------------------------------------------------------------- |
+| GET    | `/organizations`          | `list_organizations`  | Query params: `page=1`, `page_size=20`, `search?`, `plan?`; returns `OrganizationListResponse` |
+| POST   | `/organizations`          | `create_organization` | 409 on duplicate `org_code`                                                                    |
+| GET    | `/organizations/{org_id}` | `get_organization`    | 404 if not found                                                                               |
+| PUT    | `/organizations/{org_id}` | `update_organization` | 404 if not found                                                                               |
+| DELETE | `/organizations/{org_id}` | `delete_organization` | 404 if not found; returns 204                                                                  |
 
 Add `OrganizationListResponse` to the models:
+
 ```
 OrganizationListResponse — { items: list[OrganizationResponse], total: int, page: int, page_size: int }
 ```
@@ -142,7 +145,7 @@ export interface Organization {
   plan_selected: string;
   created_from?: string | null;
   created_by: string;
-  created_on: string;   // ISO timestamp
+  created_on: string; // ISO timestamp
   updated_by: string;
   updated_on: string;
 }
@@ -210,18 +213,18 @@ Single page component. No sub-routes needed.
 
 ### State
 
-| State var | Type | Purpose |
-|---|---|---|
-| `orgs` | `Organization[]` | Current page data |
-| `total` | `number` | Total record count for pagination |
-| `page` | `number` | Current page (1-based) |
-| `search` | `string` | Controlled search input value |
-| `planFilter` | `string` | Selected plan filter (`""` = all) |
-| `loading` | `boolean` | Skeleton display |
-| `selected` | `Organization \| null` | Detail / edit panel |
-| `mode` | `"view" \| "edit" \| "create"` | Panel mode |
-| `saving` | `boolean` | Disables Save button |
-| `deleteTarget` | `Organization \| null` | Confirmation dialog |
+| State var      | Type                           | Purpose                           |
+| -------------- | ------------------------------ | --------------------------------- |
+| `orgs`         | `Organization[]`               | Current page data                 |
+| `total`        | `number`                       | Total record count for pagination |
+| `page`         | `number`                       | Current page (1-based)            |
+| `search`       | `string`                       | Controlled search input value     |
+| `planFilter`   | `string`                       | Selected plan filter (`""` = all) |
+| `loading`      | `boolean`                      | Skeleton display                  |
+| `selected`     | `Organization \| null`         | Detail / edit panel               |
+| `mode`         | `"view" \| "edit" \| "create"` | Panel mode                        |
+| `saving`       | `boolean`                      | Disables Save button              |
+| `deleteTarget` | `Organization \| null`         | Confirmation dialog               |
 
 Search is debounced (~300 ms) before triggering the API call. Changing
 `search` or `planFilter` resets `page` to 1. `page_size` is fixed at 20.
@@ -261,11 +264,13 @@ existing `toast` hook. No new UI dependencies needed.
 ## File Checklist
 
 ### New files
+
 - [ ] `backend/app/models/organization.py`
 - [ ] `backend/app/api/routes/organizations.py`
 - [ ] `frontend/src/pages/Organizations.tsx`
 
 ### Modified files
+
 - [ ] `backend/app/services/database.py` — DDL + `_ORGS_FALLBACK` + 5 async functions
 - [ ] `backend/app/models/__init__.py` — re-export new models
 - [ ] `backend/app/main.py` — import + `include_router`

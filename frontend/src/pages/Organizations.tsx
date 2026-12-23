@@ -121,13 +121,25 @@ function OrgPanel({
   onDelete,
 }: OrgPanelProps) {
   const [form, setForm] = useState<FormState>(() =>
-    mode === "create" ? emptyForm() : selected ? orgToForm(selected) : emptyForm()
+    mode === "create"
+      ? emptyForm()
+      : selected
+        ? orgToForm(selected)
+        : emptyForm(),
   );
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof FormState, string>>
+  >({});
   const [orgCodeChecking, setOrgCodeChecking] = useState(false);
 
   useEffect(() => {
-    setForm(mode === "create" ? emptyForm() : selected ? orgToForm(selected) : emptyForm());
+    setForm(
+      mode === "create"
+        ? emptyForm()
+        : selected
+          ? orgToForm(selected)
+          : emptyForm(),
+    );
     setErrors({});
   }, [mode, selected]);
 
@@ -137,7 +149,10 @@ function OrgPanel({
     try {
       const { available } = await checkOrgCode(form.org_code);
       if (!available) {
-        setErrors((prev) => ({ ...prev, org_code: "This org code is already taken" }));
+        setErrors((prev) => ({
+          ...prev,
+          org_code: "This org code is already taken",
+        }));
       } else {
         setErrors((prev) => {
           const next = { ...prev };
@@ -188,16 +203,30 @@ function OrgPanel({
         ]
       : mode === "edit"
         ? [
-            { label: saving ? "Updating…" : "Update", onClick: handleSubmit, disabled: saving, flex1: true },
+            {
+              label: saving ? "Updating…" : "Update",
+              onClick: handleSubmit,
+              disabled: saving,
+              flex1: true,
+            },
             { label: "Cancel", onClick: onCancelEdit, variant: "secondary" },
           ]
         : [
-            { label: saving ? "Saving…" : "Save", onClick: handleSubmit, disabled: saving, flex1: true },
+            {
+              label: saving ? "Saving…" : "Save",
+              onClick: handleSubmit,
+              disabled: saving,
+              flex1: true,
+            },
             { label: "Cancel", onClick: onClose, variant: "secondary" },
           ];
 
   return (
-    <SlidePanel title={title} onClose={onClose} footer={<PanelActionBar buttons={buttons} />}>
+    <SlidePanel
+      title={title}
+      onClose={onClose}
+      footer={<PanelActionBar buttons={buttons} />}
+    >
       <FieldGroup label="Name" error={errors.name}>
         {isReadOnly ? (
           <p className="text-sm text-fg py-1">{selected?.name}</p>
@@ -221,7 +250,11 @@ function OrgPanel({
               value={form.org_code}
               onChange={(e) => {
                 setForm({ ...form, org_code: e.target.value.toUpperCase() });
-                setErrors((prev) => { const n = { ...prev }; delete n.org_code; return n; });
+                setErrors((prev) => {
+                  const n = { ...prev };
+                  delete n.org_code;
+                  return n;
+                });
               }}
               onBlur={handleOrgCodeBlur}
               placeholder="ACME"
@@ -243,7 +276,9 @@ function OrgPanel({
         ) : (
           <select
             value={form.plan_selected}
-            onChange={(e) => setForm({ ...form, plan_selected: e.target.value })}
+            onChange={(e) =>
+              setForm({ ...form, plan_selected: e.target.value })
+            }
             className="flex h-9 w-full rounded-md border border-border-strong bg-surface px-3 py-1 text-sm text-fg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-ring-strong"
           >
             {PLAN_OPTIONS.map((p) => (
@@ -261,7 +296,9 @@ function OrgPanel({
         ) : (
           <Input
             value={form.contact_person}
-            onChange={(e) => setForm({ ...form, contact_person: e.target.value })}
+            onChange={(e) =>
+              setForm({ ...form, contact_person: e.target.value })
+            }
             placeholder="Jane Smith"
           />
         )}
@@ -282,7 +319,9 @@ function OrgPanel({
 
       <FieldGroup label="Phone Number">
         {isReadOnly ? (
-          <p className="text-sm text-fg py-1">{selected?.phone_number || "—"}</p>
+          <p className="text-sm text-fg py-1">
+            {selected?.phone_number || "—"}
+          </p>
         ) : (
           <Input
             value={form.phone_number}
@@ -296,12 +335,16 @@ function OrgPanel({
       {mode === "view" && selected && (
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border text-sm text-fg-muted">
           <div>
-            <p className="font-medium text-xs uppercase tracking-wide mb-1">Created</p>
+            <p className="font-medium text-xs uppercase tracking-wide mb-1">
+              Created
+            </p>
             <p>{formatDate(selected.created_on)}</p>
             <p className="text-xs truncate">{selected.created_by}</p>
           </div>
           <div>
-            <p className="font-medium text-xs uppercase tracking-wide mb-1">Updated</p>
+            <p className="font-medium text-xs uppercase tracking-wide mb-1">
+              Updated
+            </p>
             <p>{formatDate(selected.updated_on)}</p>
             <p className="text-xs truncate">{selected.updated_by}</p>
           </div>
@@ -323,12 +366,23 @@ export default function Organizations() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Organization | null>(null);
 
-  const { items: orgs, total, page, setPage, search, setSearch, loading, refresh } =
-    useEntityList<Organization>({
-      fetcher: (params) =>
-        listOrganizations({ ...params, ...(planFilter ? { plan: planFilter } : {}) }),
-      pageSize: PAGE_SIZE,
-    });
+  const {
+    items: orgs,
+    total,
+    page,
+    setPage,
+    search,
+    setSearch,
+    loading,
+    refresh,
+  } = useEntityList<Organization>({
+    fetcher: (params) =>
+      listOrganizations({
+        ...params,
+        ...(planFilter ? { plan: planFilter } : {}),
+      }),
+    pageSize: PAGE_SIZE,
+  });
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -356,7 +410,7 @@ export default function Organizations() {
 
   async function handleSave(
     form: FormState,
-    reportError: (field: keyof FormState, msg: string) => void
+    reportError: (field: keyof FormState, msg: string) => void,
   ) {
     setSaving(true);
     try {
@@ -388,7 +442,10 @@ export default function Organizations() {
       if (hasStatus(err, 409)) {
         reportError("org_code", "This org code is already taken");
       } else {
-        toast({ variant: "destructive", title: "Failed to save organization." });
+        toast({
+          variant: "destructive",
+          title: "Failed to save organization.",
+        });
       }
     } finally {
       setSaving(false);
@@ -404,7 +461,10 @@ export default function Organizations() {
       setPanelOpen(false);
       refresh();
     } catch {
-      toast({ variant: "destructive", title: "Failed to delete organization." });
+      toast({
+        variant: "destructive",
+        title: "Failed to delete organization.",
+      });
     }
   }
 
@@ -417,19 +477,27 @@ export default function Organizations() {
     {
       key: "org_code",
       label: "Org Code",
-      render: (o) => <span className="font-mono text-fg-muted">{o.org_code}</span>,
+      render: (o) => (
+        <span className="font-mono text-fg-muted">{o.org_code}</span>
+      ),
     },
     {
       key: "plan_selected",
       label: "Plan",
       render: (o) => <Badge variant="muted">{o.plan_selected}</Badge>,
     },
-    { key: "contact_person", label: "Contact Person", className: "text-fg-muted" },
+    {
+      key: "contact_person",
+      label: "Contact Person",
+      className: "text-fg-muted",
+    },
     {
       key: "created_on",
       label: "Created",
       render: (o) => (
-        <span className="text-fg-muted whitespace-nowrap">{formatDate(o.created_on)}</span>
+        <span className="text-fg-muted whitespace-nowrap">
+          {formatDate(o.created_on)}
+        </span>
       ),
     },
   ];
@@ -502,8 +570,8 @@ export default function Organizations() {
           title="Delete organization?"
           description={
             <>
-              <strong>{deleteTarget.name}</strong> ({deleteTarget.org_code}) will be permanently
-              deleted. This action cannot be undone.
+              <strong>{deleteTarget.name}</strong> ({deleteTarget.org_code})
+              will be permanently deleted. This action cannot be undone.
             </>
           }
           onConfirm={handleDelete}

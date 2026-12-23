@@ -81,7 +81,8 @@ export function OptionCard({
           "border-primary ring-2 ring-primary-ring bg-primary/5",
           "hover:border-primary hover:bg-primary/5",
         ],
-        disabled && "opacity-50 cursor-not-allowed hover:border-border-strong hover:bg-surface"
+        disabled &&
+          "opacity-50 cursor-not-allowed hover:border-border-strong hover:bg-surface",
       )}
     >
       {badge && (

@@ -31,7 +31,7 @@ interface DataTableProps<T> {
   onPageChange: (page: number) => void;
 }
 
-export function DataTable<T,>({
+export function DataTable<T>({
   columns,
   rows,
   loading,
@@ -97,7 +97,7 @@ export function DataTable<T,>({
                       {col.render
                         ? col.render(row)
                         : String(
-                            (row as Record<string, unknown>)[col.key] ?? ""
+                            (row as Record<string, unknown>)[col.key] ?? "",
                           )}
                     </TableCell>
                   ))}

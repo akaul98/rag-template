@@ -35,14 +35,14 @@ Introduce a Users management module that allows administrators to create, view, 
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | Admin | Create a new user and assign them to an organization via dropdown | Users are always linked to a valid org | P0 |
-| 2 | Admin | See an inline error if I enter a duplicate email | I know immediately without submitting the form | P0 |
-| 3 | Admin | Edit a user's name, phone, org, and role | User records stay up to date | P0 |
-| 4 | Admin | Delete a user with a confirmation prompt | Accidental deletions are prevented | P0 |
-| 5 | Admin | Search and filter the user list | I can quickly find a specific user | P1 |
-| 6 | Admin | See who created and last updated each user | I have a clear audit history | P1 |
+| #   | Persona | Want                                                              | So That                                        | Priority |
+| --- | ------- | ----------------------------------------------------------------- | ---------------------------------------------- | -------- |
+| 1   | Admin   | Create a new user and assign them to an organization via dropdown | Users are always linked to a valid org         | P0       |
+| 2   | Admin   | See an inline error if I enter a duplicate email                  | I know immediately without submitting the form | P0       |
+| 3   | Admin   | Edit a user's name, phone, org, and role                          | User records stay up to date                   | P0       |
+| 4   | Admin   | Delete a user with a confirmation prompt                          | Accidental deletions are prevented             | P0       |
+| 5   | Admin   | Search and filter the user list                                   | I can quickly find a specific user             | P1       |
+| 6   | Admin   | See who created and last updated each user                        | I have a clear audit history                   | P1       |
 
 ---
 
@@ -58,7 +58,7 @@ Introduce a Users management module that allows administrators to create, view, 
 6. Admin clicks a table row to open the panel in **view** mode; clicking **Edit** switches to editable form. Email is read-only after creation.
 7. Admin clicks **Delete** in view mode, confirms in a dialog, and the user is soft-deleted (deleted_by + deleted_on populated).
 8. Deleted users are hidden from the default list view.
-9.Add Pagination and filters 
+   9.Add Pagination and filters
 
 ### Wireframes / Mockups
 
@@ -66,13 +66,13 @@ Introduce a Users management module that allows administrators to create, view, 
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No users exist yet | Empty state with a prompt to add the first user |
-| Email already taken | Red inline error shown below the email field on blur and on 409 response |
+| Scenario               | Expected Behaviour                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| No users exist yet     | Empty state with a prompt to add the first user                                                            |
+| Email already taken    | Red inline error shown below the email field on blur and on 409 response                                   |
 | No organizations exist | Org code dropdown shows a disabled "No organizations available" option; Add User button remains accessible |
-| API error on save | Generic error toast; form stays open with data intact |
-| Loading state | Skeleton rows in the table while the first fetch is in progress |
+| API error on save      | Generic error toast; form stays open with data intact                                                      |
+| Loading state          | Skeleton rows in the table while the first fetch is in progress                                            |
 
 ---
 
@@ -103,13 +103,12 @@ Introduce a Users management module that allows administrators to create, view, 
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Should deleted users be hard-deleted or soft-deleted (deleted_on / deleted_by)? | Adarsh | — | Spec assumes soft-delete; confirm before implementation |
-| 2 | What is the shape of `role_id` — a UUID FK to a future roles table, or a free-text string for now? | Adarsh | — |uuid |
-| 3 | Should email be editable after creation, or locked like org_code? | Adarsh | — | Spec assumes locked; confirm |
-| 4 | Should the Users page be accessible only to certain plans (e.g. team/enterprise)? | Adarsh | — | no
-
+| #   | Question                                                                                           | Owner  | Due | Resolution                                              |
+| --- | -------------------------------------------------------------------------------------------------- | ------ | --- | ------------------------------------------------------- |
+| 1   | Should deleted users be hard-deleted or soft-deleted (deleted_on / deleted_by)?                    | Adarsh | —   | Spec assumes soft-delete; confirm before implementation |
+| 2   | What is the shape of `role_id` — a UUID FK to a future roles table, or a free-text string for now? | Adarsh | —   | uuid                                                    |
+| 3   | Should email be editable after creation, or locked like org_code?                                  | Adarsh | —   | Spec assumes locked; confirm                            |
+| 4   | Should the Users page be accessible only to certain plans (e.g. team/enterprise)?                  | Adarsh | —   | no                                                      |
 
 ---
 

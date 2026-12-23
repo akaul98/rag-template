@@ -9,7 +9,7 @@
 
 After upload, the app already extracts rich `DocumentMetadata` (size, pages, tables, images, language, `is_scanned`, plus derived `text_density`/`table_ratio`/`doc_type`/`content_type`/`avg_*`). Today the only consumer is `POST /api/analyze`, which runs the deterministic `strategy_agent` rules and returns a `StrategyRecommendation` (chunking tokens + search method).
 
-We want a richer, **LLM-driven** recommendation that a pipeline builder can call straight after upload: pick an **embedding model**, an **LLM model**, and a **chunking strategy** (+ `chunk_size`, `overlap`, `top_k`) using *all* metadata as context, returned as constrained JSON. Azure OpenAI **GPT-4o-mini** does the reasoning; when it's unconfigured/erroring/throttled, we degrade to the existing rules engine so the endpoint never hard-fails. `/api/analyze` and the rules engine stay byte-for-byte unchanged (rules are *reused*, not modified).
+We want a richer, **LLM-driven** recommendation that a pipeline builder can call straight after upload: pick an **embedding model**, an **LLM model**, and a **chunking strategy** (+ `chunk_size`, `overlap`, `top_k`) using _all_ metadata as context, returned as constrained JSON. Azure OpenAI **GPT-4o-mini** does the reasoning; when it's unconfigured/erroring/throttled, we degrade to the existing rules engine so the endpoint never hard-fails. `/api/analyze` and the rules engine stay byte-for-byte unchanged (rules are _reused_, not modified).
 
 ---
 
@@ -34,7 +34,7 @@ We want a richer, **LLM-driven** recommendation that a pipeline builder can call
 
 - **422 completeness rule = core fields only** (user-confirmed): return 422 only when `doc_id` is unknown/expired **or** any of `filename` / `size_bytes` / `mime_type` is missing/empty. All other fields (`page_count`, `language`, derived stats) may be `None` — the LLM/rules handle them. This keeps images & scanned PDFs working when called right after upload.
 - **New response model** `PipelineRecommendation` (separate from `StrategyRecommendation`); LLM picks validated via `Literal` enums so invalid values can't reach the client.
-- **Orchestration:** try LLM first; on *any* failure (not configured, SDK missing, network/throttle/auth error, malformed JSON, or vocab-validation failure) → fall back to rules. `source` reflects the path (`"llm"` | `"rules"`).
+- **Orchestration:** try LLM first; on _any_ failure (not configured, SDK missing, network/throttle/auth error, malformed JSON, or vocab-validation failure) → fall back to rules. `source` reflects the path (`"llm"` | `"rules"`).
 - **Async safety + timeout:** call the **sync** `AzureOpenAI` client (matches spec wording) inside `await asyncio.to_thread(...)` with an explicit client `timeout`, so a slow/hung LLM never blocks the event loop and degrades to the fast rules path.
 - **Confidence** (Q2): model-reported, clamped to `[0, 1]`; default `0.7` if absent/unparseable.
 - **api-version** (Q1): default to a current GA value `"2024-10-21"`, overridable via env.
@@ -68,16 +68,16 @@ class PipelineRecommendation(BaseModel):
 
 Call existing `recommend_strategy(meta)` and map its `StrategyRecommendation` into `PipelineRecommendation`:
 
-| New field | From rules output | Notes |
-|-----------|-------------------|-------|
-| `embedding_model` | `embedding_model` | already in allowed vocab (`-small`/`-large`) |
-| `chunk_size` | `chunk_size_tokens` | direct |
-| `overlap` | `chunk_overlap_tokens` | direct |
-| `rationale` | `rationale` | direct |
-| `confidence` | `confidence` | direct |
-| `source` | — | force `"rules"` |
-| `llm_model` | — | default `"gpt-4o-mini"` (matches the deployment) |
-| `top_k` | — | default `5` |
+| New field           | From rules output            | Notes                                                                                                         |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `embedding_model`   | `embedding_model`            | already in allowed vocab (`-small`/`-large`)                                                                  |
+| `chunk_size`        | `chunk_size_tokens`          | direct                                                                                                        |
+| `overlap`           | `chunk_overlap_tokens`       | direct                                                                                                        |
+| `rationale`         | `rationale`                  | direct                                                                                                        |
+| `confidence`        | `confidence`                 | direct                                                                                                        |
+| `source`            | —                            | force `"rules"`                                                                                               |
+| `llm_model`         | —                            | default `"gpt-4o-mini"` (matches the deployment)                                                              |
+| `top_k`             | —                            | default `5`                                                                                                   |
 | `chunking_strategy` | derived from `search_method` | `hybrid_bm25_dense`/large/scanned → `"recursive"`; else → `"fixed"` (small mapping documented in the service) |
 
 ---
@@ -85,17 +85,21 @@ Call existing `recommend_strategy(meta)` and map its `StrategyRecommendation` in
 ## 6. Step-by-step changes
 
 ### Step 1 — Config (`backend/app/core/config.py` + `backend/.env.example`)
+
 - Add to `Settings`: `azure_openai_endpoint: str | None = None`, `azure_openai_key: str | None = None`, `azure_openai_deployment: str = "gpt-4o-mini"`, `azure_openai_api_version: str = "2024-10-21"`.
 - Add to `.env.example` (empty values, no secrets): `AZURE_OPENAI_ENDPOINT=`, `AZURE_OPENAI_KEY=`, `AZURE_OPENAI_DEPLOYMENT=gpt-4o-mini`, `AZURE_OPENAI_API_VERSION=2024-10-21`.
 
 ### Step 2 — Dependencies (`backend/requirements.txt`)
+
 - Add `openai>=1.40`. (Lazy-imported; app still boots without it installed.)
 
 ### Step 3 — Models (`backend/app/models/strategy.py` + `__init__.py`)
+
 - Add `RecommendRequest` and `PipelineRecommendation` (with the `Literal` vocab types from §4).
 - Export both from `models/__init__.py` `__all__`.
 
 ### Step 4 — New service `backend/app/services/pipeline_recommender.py`
+
 - Vocab constants (the three `Literal` sets) + defaults (`512/64/5`).
 - `is_azure_openai_configured() -> bool` → `bool(endpoint and key and deployment)`.
 - `_llm_recommend(meta) -> PipelineRecommendation`:
@@ -108,6 +112,7 @@ Call existing `recommend_strategy(meta)` and map its `StrategyRecommendation` in
 - `recommend_pipeline(meta) -> PipelineRecommendation` (public): if configured, `try` `_llm_recommend`; on **any** `Exception` (incl. `RuntimeError`/`ValidationError`/`json` errors/transport) log a warning and return `_rules_recommend`. If not configured, go straight to rules. One INFO log line per path (no document content logged).
 
 ### Step 5 — New route `backend/app/api/routes/recommend.py`
+
 - `@router.post("/recommend", response_model=PipelineRecommendation)`, `async def recommend(req: RecommendRequest)`.
 - `doc = get_document(req.doc_id)`; if `None` → `HTTPException(422, "Document not found or expired — please upload the document again.")`.
 - Core-fields completeness check on `doc.metadata` (filename/size_bytes/mime_type) → same 422 message if missing.
@@ -115,24 +120,26 @@ Call existing `recommend_strategy(meta)` and map its `StrategyRecommendation` in
 - Keep the route thin (no business logic) per project conventions.
 
 ### Step 6 — Register router (`backend/app/main.py`)
+
 - `from app.api.routes import recommend` and `app.include_router(recommend.router, prefix="/api", tags=["phase1"])`.
 
 ### Step 7 — Leave untouched
+
 - `strategy_agent.py`, `analyze.py`, `document_analyzer.py`, the existing `StrategyRecommendation`, Azure DI service. No frontend changes (documented follow-up).
 
 ---
 
 ## 7. Edge cases (from spec)
 
-| Scenario | Handling |
-|----------|----------|
-| Unknown/expired `doc_id` | 422 "upload again" |
-| Missing core field (filename/size/mime) | 422 "upload again" |
-| Azure OpenAI not configured | rules path, 200, `source:"rules"` |
-| Azure error / throttle / timeout | caught → rules path, 200, `source:"rules"` |
-| Malformed / non-JSON LLM output | `json`/parse guard → rules fallback |
-| LLM picks outside vocab | `Literal` validation fails → rules fallback (never reaches client) |
-| Images / scanned PDFs (None fields) | allowed; recommendation still produced |
+| Scenario                                | Handling                                                           |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| Unknown/expired `doc_id`                | 422 "upload again"                                                 |
+| Missing core field (filename/size/mime) | 422 "upload again"                                                 |
+| Azure OpenAI not configured             | rules path, 200, `source:"rules"`                                  |
+| Azure error / throttle / timeout        | caught → rules path, 200, `source:"rules"`                         |
+| Malformed / non-JSON LLM output         | `json`/parse guard → rules fallback                                |
+| LLM picks outside vocab                 | `Literal` validation fails → rules fallback (never reaches client) |
+| Images / scanned PDFs (None fields)     | allowed; recommendation still produced                             |
 
 ---
 
@@ -152,16 +159,16 @@ Call existing `recommend_strategy(meta)` and map its `StrategyRecommendation` in
 
 ## 9. Files touched
 
-| File | Change |
-|------|--------|
-| `backend/app/core/config.py` | Add 4 `azure_openai_*` settings |
-| `backend/.env.example` | Add 4 `AZURE_OPENAI_*` keys (no secrets) |
-| `backend/requirements.txt` | Add `openai>=1.40` |
-| `backend/app/models/strategy.py` | Add `RecommendRequest`, `PipelineRecommendation` (+ `Literal` vocab) |
-| `backend/app/models/__init__.py` | Export the two new models |
-| `backend/app/services/pipeline_recommender.py` | **New** — LLM + rules-fallback orchestration |
-| `backend/app/api/routes/recommend.py` | **New** — thin `POST /recommend` route (422 on invalid doc) |
-| `backend/app/main.py` | Register the new router under `/api` |
+| File                                           | Change                                                               |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| `backend/app/core/config.py`                   | Add 4 `azure_openai_*` settings                                      |
+| `backend/.env.example`                         | Add 4 `AZURE_OPENAI_*` keys (no secrets)                             |
+| `backend/requirements.txt`                     | Add `openai>=1.40`                                                   |
+| `backend/app/models/strategy.py`               | Add `RecommendRequest`, `PipelineRecommendation` (+ `Literal` vocab) |
+| `backend/app/models/__init__.py`               | Export the two new models                                            |
+| `backend/app/services/pipeline_recommender.py` | **New** — LLM + rules-fallback orchestration                         |
+| `backend/app/api/routes/recommend.py`          | **New** — thin `POST /recommend` route (422 on invalid doc)          |
+| `backend/app/main.py`                          | Register the new router under `/api`                                 |
 
 No frontend, no changes to `analyze`/`strategy_agent`/document store behavior.
 

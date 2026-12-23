@@ -37,13 +37,13 @@ Add a full CRUD management page for Roles that mirrors the Organizations and Use
 
 ## User Stories
 
-| # | Persona | Want | So That | Priority |
-|---|---------|------|---------|----------|
-| 1 | Admin | Create a new role with a unique name | New role is available in the Users dropdown immediately | P0 |
-| 2 | Admin | Edit an existing role's name | Role label stays current across the app | P0 |
-| 3 | Admin | Soft-delete a role no longer needed | It disappears from lists without losing historical data | P0 |
-| 4 | Admin | See who created/updated/deleted a role and when | Maintain an audit trail | P1 |
-| 5 | Admin | Assign a role to a user from a live dropdown | Role selection reflects the current set of active roles | P0 |
+| #   | Persona | Want                                            | So That                                                 | Priority |
+| --- | ------- | ----------------------------------------------- | ------------------------------------------------------- | -------- |
+| 1   | Admin   | Create a new role with a unique name            | New role is available in the Users dropdown immediately | P0       |
+| 2   | Admin   | Edit an existing role's name                    | Role label stays current across the app                 | P0       |
+| 3   | Admin   | Soft-delete a role no longer needed             | It disappears from lists without losing historical data | P0       |
+| 4   | Admin   | See who created/updated/deleted a role and when | Maintain an audit trail                                 | P1       |
+| 5   | Admin   | Assign a role to a user from a live dropdown    | Role selection reflects the current set of active roles | P0       |
 
 ---
 
@@ -73,14 +73,14 @@ Add a full CRUD management page for Roles that mirrors the Organizations and Use
 
 ### Edge Cases & Empty States
 
-| Scenario | Expected Behaviour |
-|----------|--------------------|
-| No roles exist | Empty state message: "No roles found." |
-| API error on list fetch | Error message inline; retry option or toast |
-| Duplicate role name on create | 409 response shown as inline field error: "Role name already exists" |
-| Role name blank on save | Client-side validation prevents submit |
-| Deleting a role assigned to users | Show warning count (open question); proceed or block per resolution |
-| Loading role dropdown in Users panel | Spinner inside dropdown until fetch completes |
+| Scenario                             | Expected Behaviour                                                   |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| No roles exist                       | Empty state message: "No roles found."                               |
+| API error on list fetch              | Error message inline; retry option or toast                          |
+| Duplicate role name on create        | 409 response shown as inline field error: "Role name already exists" |
+| Role name blank on save              | Client-side validation prevents submit                               |
+| Deleting a role assigned to users    | Show warning count (open question); proceed or block per resolution  |
+| Loading role dropdown in Users panel | Spinner inside dropdown until fetch completes                        |
 
 ---
 
@@ -113,11 +113,11 @@ Add a full CRUD management page for Roles that mirrors the Organizations and Use
 
 ## Open Questions
 
-| # | Question | Owner | Due | Resolution |
-|---|----------|-------|-----|------------|
-| 1 | Should deleting a role that is still assigned to active users be blocked (with a count shown) or allowed with a warning? | Adarsh | — | yes it should be blocked with a warning|
-| 2 | Should soft-deleted role names be reusable (i.e., can a new role have the same name as a deleted one)? | Adarsh | — |No it should not be resuable| 
-| 3 | Should the seeded roles (Admin, Manager, User, Viewer) be protected from deletion or editing? | Adarsh | — |Yes these should not be deleted |
+| #   | Question                                                                                                                 | Owner  | Due | Resolution                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------ | ------ | --- | --------------------------------------- |
+| 1   | Should deleting a role that is still assigned to active users be blocked (with a count shown) or allowed with a warning? | Adarsh | —   | yes it should be blocked with a warning |
+| 2   | Should soft-deleted role names be reusable (i.e., can a new role have the same name as a deleted one)?                   | Adarsh | —   | No it should not be resuable            |
+| 3   | Should the seeded roles (Admin, Manager, User, Viewer) be protected from deletion or editing?                            | Adarsh | —   | Yes these should not be deleted         |
 
 ---
 

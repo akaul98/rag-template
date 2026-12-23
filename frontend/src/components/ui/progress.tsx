@@ -13,14 +13,14 @@ const Progress = React.forwardRef<
     ref={ref}
     className={cn(
       "relative h-2 w-full overflow-hidden rounded-full bg-border",
-      className
+      className,
     )}
     {...props}
   >
     <ProgressPrimitive.Indicator
       className={cn(
         "h-full bg-primary transition-all",
-        indeterminate && "animate-progress-indeterminate w-1/3"
+        indeterminate && "animate-progress-indeterminate w-1/3",
       )}
       style={indeterminate ? undefined : { width: `${value ?? 0}%` }}
     />
